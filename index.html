@@ -1,0 +1,2489 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>Guild-Tools - 足立ギルド運送店</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --primary:#2C5F8D;--primary-dark:#1F4567;--primary-light:#4A7BA8;
+  --bg:#F7F8FA;--surface:#FFFFFF;--border:#E4E7EB;--border-light:#EEF0F3;
+  --text:#1F2937;--text-muted:#6B7280;--text-light:#9CA3AF;
+  --success:#10B981;--warning:#F59E0B;--danger:#EF4444;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Noto Sans JP',-apple-system,sans-serif;background:var(--bg);color:var(--text);font-size:13px;line-height:1.6;-webkit-font-smoothing:antialiased;zoom:1.12}
+.app{display:flex;min-height:100vh}
+
+/* Sidebar */
+.sidebar{width:220px;background:var(--primary-dark);color:white;flex-shrink:0;position:sticky;top:0;height:100vh;display:flex;flex-direction:column}
+.logo{padding:24px 24px 20px;border-bottom:1px solid rgba(255,255,255,0.08)}
+.logo h1{font-size:17px;font-weight:700;letter-spacing:0.3px}
+.logo .sub{font-size:11px;color:rgba(255,255,255,0.55);margin-top:2px}
+.nav{padding:16px 12px;flex:1}
+.nav-section{font-size:10px;text-transform:uppercase;color:rgba(255,255,255,0.35);padding:14px 14px 6px;letter-spacing:1px;font-weight:500}
+.nav-item{display:block;padding:9px 14px;border-radius:6px;color:rgba(255,255,255,0.78);cursor:pointer;margin-bottom:1px;font-size:13px;user-select:none;transition:background 0.1s}
+.nav-item:hover{background:rgba(255,255,255,0.06);color:white}
+.nav-item.active{background:rgba(255,255,255,0.14);color:white;font-weight:500}
+.nav-item.disabled{color:rgba(255,255,255,0.28);cursor:not-allowed}
+.nav-item.disabled:hover{background:transparent}
+
+/* Main */
+.main{flex:1;overflow-x:hidden}
+.topbar{background:white;padding:14px 28px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10}
+.page-title{font-size:17px;font-weight:700;letter-spacing:0.2px}
+.topbar-actions{display:flex;align-items:center;gap:12px;font-size:12px;color:var(--text-muted)}
+.content{padding:28px}
+
+/* Cards */
+.card{background:var(--surface);border-radius:8px;padding:20px;border:1px solid var(--border)}
+.card+.card{margin-top:16px}
+.card-title{font-size:13px;font-weight:700;margin-bottom:14px;color:var(--text);padding-bottom:10px;border-bottom:1px solid var(--border-light);display:flex;justify-content:space-between;align-items:center}
+
+/* Banner */
+.banner{background:white;border:1px solid var(--border);border-radius:8px;padding:16px 20px;margin-bottom:20px}
+.banner .greeting{font-size:13px;color:var(--text-muted);margin-bottom:2px}
+.banner .date{font-size:18px;font-weight:700}
+
+/* Stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.stat-card{background:white;border-radius:8px;padding:18px;border:1px solid var(--border)}
+.stat-label{font-size:11px;color:var(--text-muted);margin-bottom:8px;font-weight:500}
+.stat-value{font-size:26px;font-weight:700;color:var(--text);line-height:1.1}
+.stat-value.warn{color:var(--warning)}
+.stat-value.danger{color:var(--danger)}
+.stat-sub{font-size:11px;color:var(--text-muted);margin-top:6px}
+
+/* Alert list */
+.alert-list{display:flex;flex-direction:column}
+.alert-row{padding:10px 0;border-bottom:1px solid var(--border-light);font-size:13px;display:flex;justify-content:space-between;align-items:center}
+.alert-row:last-child{border-bottom:none}
+.alert-tag{font-size:10px;padding:2px 7px;border-radius:3px;font-weight:600;letter-spacing:0.3px;margin-right:8px}
+.alert-tag.danger{background:#FEE2E2;color:#991B1B}
+.alert-tag.warn{background:#FEF3C7;color:#92400E}
+.alert-action{color:var(--primary);font-size:12px;cursor:pointer;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px}
+
+.grid-2{display:grid;grid-template-columns:2fr 1fr;gap:16px}
+
+/* Driver list */
+.driver-grid{display:grid;grid-template-columns:280px 1fr;gap:20px}
+.driver-list{background:white;border-radius:8px;border:1px solid var(--border);overflow:hidden;align-self:start;position:sticky;top:72px}
+.driver-list-search{padding:10px 14px;border-bottom:1px solid var(--border)}
+.driver-list-search input{width:100%;padding:7px 10px;border:1px solid var(--border);border-radius:5px;font-size:12px;font-family:inherit}
+.driver-list-search input:focus{outline:none;border-color:var(--primary)}
+.driver-item{padding:11px 14px;border-bottom:1px solid var(--border-light);cursor:pointer;display:flex;align-items:center;justify-content:space-between;transition:background 0.1s}
+.driver-item:hover{background:var(--bg)}
+.driver-item.active{background:#EEF3F7;border-left:3px solid var(--primary);padding-left:11px}
+.driver-item:last-child{border-bottom:none}
+.driver-item-name{font-weight:500;font-size:13px}
+.driver-item-sub{font-size:11px;color:var(--text-muted);margin-top:1px}
+.driver-item-status{font-size:10px;padding:2px 6px;border-radius:3px;background:#ECFDF5;color:#047857;font-weight:600}
+.driver-item-status.retired{background:#FEE2E2;color:#991B1B}
+
+/* Driver detail */
+.driver-header{background:white;border-radius:8px;padding:20px;border:1px solid var(--border);margin-bottom:14px;display:flex;align-items:center;gap:16px}
+.driver-header-info{flex:1}
+.driver-photo-wrap{flex:none;display:flex;flex-direction:column;align-items:center;gap:5px}
+.driver-photo{width:84px;height:112px;border:1px solid var(--border);border-radius:4px;overflow:hidden;background:var(--bg);display:flex;align-items:center;justify-content:center}
+.driver-photo img{width:100%;height:100%;object-fit:cover}
+.driver-photo .ph{font-size:10px;color:var(--text-muted);text-align:center;line-height:1.4}
+.driver-photo-actions{display:flex;gap:4px}
+.driver-photo-actions button{font-size:10px;padding:2px 6px}
+.driver-header-info .name{font-size:20px;font-weight:700;margin-bottom:2px}
+.driver-header-info .furigana{font-size:12px;color:var(--text-muted);margin-bottom:10px}
+.role-badges{display:flex;gap:5px;flex-wrap:wrap}
+.badge{display:inline-block;padding:2px 8px;border-radius:3px;font-size:11px;background:#EEF3F7;color:var(--primary);font-weight:500;letter-spacing:0.2px}
+.badge.danger{background:#FEE2E2;color:#991B1B}
+.badge.warn{background:#FEF3C7;color:#92400E}
+.badge.success{background:#ECFDF5;color:#047857}
+
+/* Tabs */
+.tabs{display:flex;border-bottom:1px solid var(--border);background:white;border-radius:8px 8px 0 0;border:1px solid var(--border);border-bottom:none;padding:0 8px;overflow-x:auto}
+.tab{padding:11px 14px;cursor:pointer;color:var(--text-muted);font-size:12px;border-bottom:2px solid transparent;margin-bottom:-1px;user-select:none;white-space:nowrap}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--primary);border-bottom-color:var(--primary);font-weight:600}
+.tab-content{background:white;border-radius:0 0 8px 8px;border:1px solid var(--border);border-top:none;padding:22px}
+
+/* Field grid */
+.field-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px 28px}
+.field-label{font-size:11px;color:var(--text-muted);margin-bottom:2px;font-weight:500}
+.field-value{font-size:13px;line-height:1.4}
+.field-value.empty{color:var(--text-light)}
+
+/* Section heading inside tab */
+.tab-section-title{font-size:12px;font-weight:700;margin-bottom:10px;color:var(--text);text-transform:uppercase;letter-spacing:0.5px}
+.tab-section-title:not(:first-child){margin-top:24px}
+
+/* Table */
+.tbl-wrap{overflow-x:auto;border:1px solid var(--border-light);border-radius:6px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{text-align:left;padding:9px 12px;background:var(--bg);font-size:11px;color:var(--text-muted);font-weight:500;letter-spacing:0.3px;border-bottom:1px solid var(--border)}
+td{padding:9px 12px;border-bottom:1px solid var(--border-light)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#FAFBFC}
+
+/* Buttons */
+.btn{background:var(--primary);color:white;padding:7px 14px;border-radius:5px;border:none;cursor:pointer;font-size:12px;font-weight:500;font-family:inherit;letter-spacing:0.2px}
+.btn:hover{background:var(--primary-dark)}
+.btn-secondary{background:white;color:var(--text);border:1px solid var(--border)}
+.btn-secondary:hover{background:var(--bg);border-color:var(--text-muted)}
+.btn-sm{padding:5px 10px;font-size:11px}
+.btn-text{background:transparent;color:var(--primary);padding:5px 8px;text-decoration:underline;text-underline-offset:2px}
+.btn-text:hover{background:var(--bg)}
+
+/* Form */
+.form-section{background:white;border-radius:8px;padding:22px;border:1px solid var(--border);margin-bottom:14px}
+.form-section-title{font-size:13px;font-weight:700;margin-bottom:16px;padding-bottom:10px;border-bottom:1px solid var(--border-light)}
+.form-group{margin-bottom:14px}
+.form-label{display:block;font-size:11px;font-weight:500;margin-bottom:5px;color:var(--text);letter-spacing:0.2px}
+.form-label .req{color:var(--danger);margin-left:2px}
+.form-input,.form-select,.form-textarea{width:100%;padding:8px 11px;border:1px solid var(--border);border-radius:5px;font-size:13px;font-family:inherit;background:white}
+.form-input:focus,.form-select:focus,.form-textarea:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(44,95,141,0.08)}
+.form-textarea{resize:vertical;min-height:60px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-row-3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.radio-group{display:flex;gap:5px;flex-wrap:wrap}
+.radio-chip{padding:6px 13px;border:1px solid var(--border);border-radius:5px;cursor:pointer;font-size:12px;background:white;user-select:none}
+.radio-chip:hover{border-color:var(--primary)}
+.radio-chip.selected{background:var(--primary);color:white;border-color:var(--primary)}
+.form-actions{display:flex;gap:8px;justify-content:flex-end;padding-top:16px;border-top:1px solid var(--border-light);margin-top:22px}
+
+/* Hidden views */
+.view{display:none}
+.view.active{display:block}
+
+/* Calendar – スケジュール */
+.cal-wrap{background:white;border-radius:8px;padding:22px;border:1px solid var(--border)}
+.cal-controls{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--border-light)}
+.cal-month{font-size:16px;font-weight:700}
+.cal-controls-right{display:flex;gap:8px;align-items:center}
+.cal-header{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:4px}
+.cal-header div{text-align:center;font-size:11px;color:var(--text-muted);font-weight:500;padding:6px 0}
+.cal-header div.sun{color:var(--danger)}
+.cal-header div.sat{color:var(--primary)}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal-cell{background:#FAFBFC;border:1px solid var(--border-light);border-radius:5px;padding:8px;min-height:80px;font-size:11px;cursor:pointer;transition:all 0.1s}
+.cal-cell:hover{background:white;border-color:var(--primary)}
+.cal-cell.empty{background:transparent;border:none;cursor:default}
+.cal-cell.today{background:#EEF3F7;border:2px solid var(--primary);padding:7px}
+.cal-cell.holiday{background:#FFF1F2}
+.cal-cell .day-num{font-weight:600;margin-bottom:5px;font-size:12px}
+.cal-cell .day-num.sun{color:var(--danger)}
+.cal-cell .day-num.sat{color:var(--primary)}
+/* コンパクト版カレンダー(点呼の左カラム用) */
+.cal-header.cal-mini{gap:2px;margin-bottom:2px}
+.cal-header.cal-mini div{font-size:9px;padding:2px 0}
+.cal-grid.cal-mini{gap:2px}
+.cal-mini .cal-cell{min-height:30px;padding:2px;font-size:9px;border-radius:3px}
+.cal-mini .cal-cell .day-num{font-size:10px;margin-bottom:1px}
+.cal-mini .cal-cell.today{padding:1px}
+.off-tag{display:inline-block;font-size:10px;color:white;padding:1px 5px;border-radius:3px;margin-right:2px;margin-bottom:2px;font-weight:500;background:var(--text-muted)}
+.sch-tag{display:inline-block;font-size:10px;color:white;padding:1px 5px;border-radius:3px;margin-right:2px;margin-bottom:2px;font-weight:500;line-height:1.4}
+.time-with-now{display:flex;gap:4px;align-items:stretch}
+.time-with-now .form-input{flex:1;min-width:0}
+.btn-now{padding:0 10px;font-size:11px;background:var(--text-muted);color:white;border:none;border-radius:4px;cursor:pointer;white-space:nowrap}
+.btn-now:hover{background:var(--primary)}
+.sch-tag.kyu{background:#DC2626}        /* 休み: 赤 */
+.sch-tag.seibi{background:#2563EB}      /* 整備予定: 青 */
+.sch-tag.shuri{background:#EA580C}      /* 修理予定: 橙 */
+.sch-tag.kensyu{background:#16A34A}     /* 研修・講習: 緑 */
+.sch-tag.memo{background:#6B7280}       /* メモ: 灰 */
+.sch-entry-row{display:flex;gap:8px;align-items:center;padding:8px;border:1px solid var(--border-light);border-radius:5px;margin-bottom:6px;background:#FAFBFC}
+.sch-entry-row .sch-tag{flex-shrink:0}
+.sch-entry-row .sch-entry-summary{flex:1;font-size:12px}
+.sch-entry-row .sch-del{cursor:pointer;color:var(--danger);font-size:13px;padding:2px 8px}
+.sch-add-form{padding:10px;border:1px dashed var(--border);border-radius:5px;background:#FFFFFF;margin-bottom:10px}
+.sch-add-form select,.sch-add-form input{font-size:12px;padding:5px 8px;border:1px solid var(--border);border-radius:4px;margin-right:6px;margin-bottom:6px}
+.cal-legend{margin-top:14px;font-size:11px;color:var(--text-muted);display:flex;gap:18px;align-items:center;padding-top:12px;border-top:1px solid var(--border-light)}
+.cal-legend-item{display:flex;align-items:center;gap:5px}
+
+/* Modal */
+.modal-backdrop{position:fixed;inset:0;background:rgba(15,23,42,0.4);display:flex;align-items:center;justify-content:center;z-index:100}
+.modal-backdrop.hidden{display:none}
+.modal{background:white;border-radius:8px;width:440px;max-width:90vw;max-height:80vh;overflow:auto}
+.modal-header{padding:16px 20px;border-bottom:1px solid var(--border);font-weight:700;font-size:14px;display:flex;justify-content:space-between;align-items:center}
+.modal-body{padding:20px}
+.modal-footer{padding:14px 20px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px}
+.modal-close{background:none;border:none;cursor:pointer;font-size:20px;color:var(--text-muted);line-height:1;padding:0 4px}
+.modal-driver-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border-light)}
+.modal-driver-row:last-child{border-bottom:none}
+.modal-driver-name{font-weight:500;font-size:13px}
+.toggle{position:relative;display:inline-block;width:44px;height:24px}
+.toggle input{opacity:0;width:0;height:0}
+.toggle .slider{position:absolute;cursor:pointer;inset:0;background:#CBD5E1;border-radius:12px;transition:0.2s}
+.toggle .slider::before{position:absolute;content:"";height:18px;width:18px;left:3px;bottom:3px;background:white;border-radius:50%;transition:0.2s}
+.toggle input:checked + .slider{background:var(--danger)}
+.toggle input:checked + .slider::before{transform:translateX(20px)}
+.modal-driver-row .status-text{font-size:11px;margin-right:10px;color:var(--text-muted);width:36px;text-align:right}
+
+/* Toast */
+.toast{position:fixed;bottom:20px;right:20px;background:var(--text);color:white;padding:12px 18px;border-radius:6px;font-size:13px;z-index:200;display:none;box-shadow:0 6px 16px rgba(0,0,0,0.2)}
+.toast.show{display:block;animation:slideIn 0.25s ease}
+@keyframes slideIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* Empty state */
+.empty-state{padding:32px;text-align:center;color:var(--text-muted);font-size:12px;background:var(--bg);border-radius:6px}
+.placeholder-note{background:#FFFBEB;border:1px solid #FDE68A;border-radius:6px;padding:12px 14px;font-size:12px;color:#78350F;margin-bottom:16px}
+
+/* 点呼ブロック（色分けカード） */
+.tenko-block{padding:14px 16px;border-radius:7px;border:1px solid var(--border-light)}
+.tenko-block-title{font-size:11px;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid rgba(0,0,0,0.06)}
+.tenko-pre{background:#F0F6FC;border-color:#D6E4F0}
+.tenko-pre .tenko-block-title{color:#1F4567}
+.tenko-post{background:#FFF9F0;border-color:#F0E4D0}
+.tenko-post .tenko-block-title{color:#7C5E2A}
+.tenko-hours{background:#F4F6F9;border-color:#E1E5EB}
+.tenko-hours .tenko-block-title{color:var(--text-muted)}
+.tenko-block .form-input,.tenko-block .form-select,.tenko-block .form-textarea{background:white}
+</style>
+</head>
+<body>
+<div style="position:fixed;left:10px;bottom:10px;z-index:9999;background:#92400E;color:#fff;padding:6px 12px;border-radius:6px;font-size:12px;font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,.3);max-width:340px">DEMOデータ（架空）｜保存・出力ボタンは案内のみ表示します</div>
+<div class="app">
+
+<aside class="sidebar">
+<div class="logo">
+  <h1>Guild-Tools</h1>
+  <div class="sub" id="orgNameSub">—</div>
+</div>
+<nav class="nav">
+  <div class="nav-section">メイン</div>
+  <div class="nav-item active" data-view="home">ホーム</div>
+  <div class="nav-item" data-view="schedule">スケジュール</div>
+  <div class="nav-item" data-view="tenko">点呼記録簿</div>
+  <div class="nav-item" data-view="drivers">運転者台帳</div>
+  <div class="nav-item" data-view="vehicles">車両台帳</div>
+  <div class="nav-item" data-view="maintenance">整備記録</div>
+
+  <div class="nav-section">システム</div>
+  <div class="nav-item" data-view="settings">設定</div>
+
+  <div class="nav-section">外部リンク</div>
+  <a class="nav-item" href="https://guild-works.com/login" target="_blank" rel="noopener" style="text-decoration:none">G.works ↗</a>
+  <a class="nav-item" href="https://transporter-guild.com/wp/" target="_blank" rel="noopener" style="text-decoration:none">ギルドットコムブログ ↗</a>
+</nav>
+</aside>
+
+<main class="main">
+<div class="topbar">
+  <div class="page-title" id="pageTitle">ホーム</div>
+  <div class="topbar-actions" id="orgNameTop">—</div>
+</div>
+
+<div class="content">
+
+<!-- HOME -->
+<div class="view active" id="view-home">
+  <div class="banner">
+    <div class="greeting">おはようございます</div>
+    <div class="date" id="todayLabel"></div>
+  </div>
+  <div class="stats">
+    <div class="stat-card"><div class="stat-label">本日の点呼</div><div class="stat-value">2 / 3</div><div class="stat-sub">未実施 1名</div></div>
+    <div class="stat-card"><div class="stat-label">期限アラート</div><div class="stat-value warn" id="alertCount">0</div><div class="stat-sub">免許・健診など</div></div>
+    <div class="stat-card"><div class="stat-label">在籍ドライバー</div><div class="stat-value">3</div><div class="stat-sub">うち管理者 2</div></div>
+    <div class="stat-card"><div class="stat-label">稼働車両</div><div class="stat-value">3</div><div class="stat-sub">点検期限内</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">期限アラート<button class="btn-text btn-sm">すべて表示</button></div>
+    <div class="alert-list" id="alerts"></div>
+  </div>
+</div>
+
+<!-- DRIVERS -->
+<div class="view" id="view-drivers">
+  <div class="driver-grid">
+    <div class="driver-list">
+      <div class="driver-list-search">
+        <div style="display:flex;gap:6px"><input type="text" placeholder="運転者を検索" id="driverSearch" style="flex:1"><button class="btn btn-sm" onclick="openNewDriverModal()" title="新規登録" style="padding:4px 10px">+ 新規</button></div>
+        <div id="retiredToggle" style="margin-top:7px;font-size:11px"></div>
+      </div>
+      <div id="driverItems"></div>
+    </div>
+    <div class="driver-detail" id="driverDetail"></div>
+  </div>
+</div>
+
+<!-- TENKO -->
+<div class="view" id="view-tenko">
+  <div class="card" style="margin-bottom:14px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between">
+    <div style="flex:1;min-width:280px">
+      <div class="field-label" style="margin-bottom:4px">本日（選択日）の共通指示事項 <span style="color:var(--text-muted)">※当日の全員に反映</span></div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <div id="tenkoCommonText" style="flex:1;font-size:15px;font-weight:500;color:var(--text);background:var(--bg);border:1px solid var(--border);border-radius:5px;padding:8px 12px;min-height:22px">—</div>
+        <button class="btn btn-sm" onclick="openInstructionPicker()">編集 / 例から選ぶ</button>
+      </div>
+    </div>
+    <div>
+      <div class="field-label" style="margin-bottom:4px">点呼記録簿の出力（期間）</div>
+      <div style="display:flex;gap:6px;align-items:center">
+        <input type="date" class="form-input" id="tenkoExpFrom" style="width:150px">
+        <span>〜</span>
+        <input type="date" class="form-input" id="tenkoExpTo" style="width:150px">
+        <button class="btn btn-sm" onclick="exportTenkoSheetCall()">出力</button>
+      </div>
+    </div>
+  </div>
+  <div class="driver-grid">
+    <div class="driver-list">
+      <div style="padding:8px 10px;border-bottom:1px solid var(--border)">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+          <button class="btn-text btn-sm" style="padding:2px 6px" onclick="changeTenkoMonth(-1)">‹</button>
+          <strong id="tenkoCalLabel" style="font-size:12px"></strong>
+          <button class="btn-text btn-sm" style="padding:2px 6px" onclick="changeTenkoMonth(1)">›</button>
+        </div>
+        <div class="cal-header cal-mini"><div class="sun">日</div><div>月</div><div>火</div><div>水</div><div>木</div><div>金</div><div class="sat">土</div></div>
+        <div class="cal-grid cal-mini" id="tenkoCalGrid"></div>
+      </div>
+      <div class="driver-list-search"><strong id="tenkoSelDateLabel">—</strong> の点呼</div>
+      <div id="tenkoDriverList"></div>
+    </div>
+    <div class="driver-detail" id="tenkoForm"></div>
+  </div>
+</div>
+
+
+<!-- MAINTENANCE -->
+<div class="view" id="view-maintenance">
+  <div class="card" style="margin-bottom:14px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+      <div style="font-size:13px;color:var(--text-muted)">3か月点検・12か月点検・スポット修理の実施状況を車両別に表示します。点検期限超過は赤、近接は黄色で警告します。</div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <span class="field-label" style="margin:0">年</span>
+        <select id="maintYearSelect" class="form-select" style="width:auto;padding:4px 10px;font-size:13px" onchange="renderMaintenance()"></select>
+        <button class="btn btn-sm" onclick="openNewMaintModal()">点検実施を記録</button>
+      </div>
+    </div>
+  </div>
+  <div id="maintTable"></div>
+
+  <div class="card" style="margin-top:14px">
+    <div class="card-title">点検履歴<span id="maintHistYearLabel" style="font-size:12px;color:var(--text-muted);font-weight:400;margin-left:8px"></span><button class="btn-text btn-sm" onclick="exportMaintenanceSheetCall()">エクスポート</button></div>
+    <div id="maintHistory"></div>
+  </div>
+</div>
+
+<!-- SETTINGS -->
+
+<!-- SCHEDULE (スケジュール) -->
+<div class="view" id="view-schedule">
+  <div class="cal-wrap">
+    <div class="cal-controls">
+      <div class="cal-month" id="calMonthLabel">2026年 5月</div>
+      <div class="cal-controls-right">
+        <button class="btn btn-secondary btn-sm" onclick="changeCalMonth(-1)">前月</button>
+        <button class="btn btn-secondary btn-sm" onclick="changeCalMonth(1)">次月</button>
+        <button class="btn btn-sm" onclick="exportScheduleSheetCall()">月間予定を出力</button>
+      </div>
+    </div>
+    <div class="cal-header">
+      <div class="sun">日</div><div>月</div><div>火</div><div>水</div><div>木</div><div>金</div><div class="sat">土</div>
+    </div>
+    <div class="cal-grid" id="calGrid"></div>
+    <div class="cal-legend">
+      <div class="cal-legend-item"><span class="sch-tag kyu">休</span>休み</div>
+      <div class="cal-legend-item"><span class="sch-tag seibi">整</span>整備予定</div>
+      <div class="cal-legend-item"><span class="sch-tag shuri">修</span>修理予定</div>
+      <div class="cal-legend-item"><span class="sch-tag kensyu">研</span>研修・講習</div>
+      <div class="cal-legend-item"><span class="sch-tag memo">メ</span>メモ</div>
+      <div class="cal-legend-item">クリックで日ごとに編集</div>
+    </div>
+  </div>
+</div>
+
+
+<!-- VEHICLES -->
+<div class="view" id="view-vehicles">
+  <div class="driver-grid">
+    <div class="driver-list">
+      <div class="driver-list-search" style="display:flex;gap:6px"><input type="text" placeholder="車両を検索（呼称・登録番号）" id="vehicleSearch" style="flex:1"><button class="btn btn-sm" onclick="openNewVehicleModal()" title="新規登録" style="padding:4px 10px">+ 新規</button></div>
+      <div id="vehicleItems"></div>
+    </div>
+    <div class="driver-detail" id="vehicleDetail"></div>
+  </div>
+</div>
+
+<!-- SETTINGS -->
+<div class="view" id="view-settings">
+  <div class="card">
+    <div class="card-title">事業者情報</div>
+    <div id="settingsBody"></div>
+  </div>
+  <div class="card">
+    <div class="card-title">データ管理</div>
+    <p style="font-size:12px;color:var(--text-muted);margin-bottom:14px">裏側のGoogleスプレッドシートを直接開くこともできます（運行管理者のみ）。</p>
+    <button class="btn btn-secondary">スプレッドシートを開く</button>
+    <button class="btn btn-secondary">全データをエクスポート</button>
+  </div>
+</div>
+
+</div>
+</main>
+</div>
+
+<div class="modal-backdrop hidden" id="modal">
+  <div class="modal">
+    <div class="modal-header"><span id="modalTitle">確認</span><button class="modal-close" onclick="closeModal()">×</button></div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" id="modalCancel" onclick="closeModal()">キャンセル</button>
+      <button class="btn" id="modalSave" onclick="saveModal()">保存</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="demo-data.js"></script>
+<script>
+let DATA = {};
+const TODAY = new Date(); TODAY.setHours(0,0,0,0);
+let ACTIVE_DRIVERS = (DATA['運転者マスタ']||[]).filter(d => !d['運転者でなくなった年月日']);
+window.ACTIVE_DRIVERS = ACTIVE_DRIVERS;
+let currentDriverId = null;
+let currentVehicleNo = null;
+
+/* 点呼記録簿: カレンダー＋日選択＋個別フォーム。実データ DATA['点呼記録'] を読み書き。 */
+let tenkoSelDate = null;                 // 選択中の日付 'YYYY-MM-DD'
+let tenkoSelDriver = null;               // 選択中の運転者ID
+let tenkoCalYear = (new Date()).getFullYear();
+let tenkoCalMonth = (new Date()).getMonth(); // 0始まり
+let tenkoCommonMap = {};                  // 日付→共通指示事項(記録がまだ無い日も保持)
+
+
+/* 状態：スケジュール
+   { 'YYYY-MM-DD': [{種別, 対象ID, 対象名, 内容, メモ}, ...] } */
+const scheduleMap = {};
+
+/* 種別 → タグ表示 */
+const SCH_TYPES = {
+  '休み':       { tag: '休', cls: 'kyu',    targetKind: 'driver' },
+  '整備予定':   { tag: '整', cls: 'seibi',  targetKind: 'vehicle' },
+  '修理予定':   { tag: '修', cls: 'shuri',  targetKind: 'vehicle' },
+  '研修・講習': { tag: '研', cls: 'kensyu', targetKind: 'driver'  },
+  'メモ':       { tag: 'メ', cls: 'memo',   targetKind: 'none'    }
+};
+
+/* ナビ */
+function switchView(name) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + name).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.querySelector('[data-view="' + name + '"]')?.classList.add('active');
+  const titles = {home:'ホーム',drivers:'運転者台帳',tenko:'点呼記録簿',schedule:'スケジュール',vehicles:'車両台帳',maintenance:'整備記録',settings:'設定'};
+  document.getElementById('pageTitle').textContent = titles[name] || '';
+}
+document.querySelectorAll('.nav-item[data-view]').forEach(el => el.onclick = () => switchView(el.dataset.view));
+
+/* ホーム：期限アラート */
+function renderAlerts() {
+  const alerts = [];
+  const inDays = d => Math.floor((new Date(d) - TODAY) / 86400000);
+  DATA['免許履歴'].forEach(l => {
+    if (!ACTIVE_DRIVERS.find(d => d['運転者ID'] === l['運転者ID'])) return;
+    if (!l['有効期間']) return;
+    const days = inDays(l['有効期間']);
+    if (days < 0) alerts.push({lv:'danger',label:'期限切れ',msg:`<strong>${l['氏名']}</strong>さんの運転免許が ${l['有効期間']} に期限切れ`});
+    else if (days < 90) alerts.push({lv:'warn',label:'まもなく',msg:`<strong>${l['氏名']}</strong>さんの運転免許 あと${days}日（${l['有効期間']}）`});
+  });
+  ACTIVE_DRIVERS.forEach(d => {
+    const general = DATA['健康診断歴'].filter(h => h['運転者ID'] === d['運転者ID'] && h['種類'] === '一般健診').sort((a,b)=>b['実施年月日'].localeCompare(a['実施年月日']));
+    if (general.length > 0) {
+      const days = -inDays(general[0]['実施年月日']);
+      if (days > 365) alerts.push({lv:'warn',label:'要受診',msg:`<strong>${d['氏名']}</strong>さんの最終健診から ${days}日経過`});
+    }
+  });
+  (DATA['車両マスタ']||[]).forEach(v => {
+    if (v['減車年月日'] && v['減車年月日'] !== '-') return;
+    const checks = [
+      ['車検', v['車検証有効期限']],
+      ['自賠責', v['自賠責保険期限']],
+      ['任意保険', v['任意保険期限']],
+    ];
+    checks.forEach(([label, raw]) => {
+      const iso = parseReiwa ? parseReiwa(raw) : raw;
+      if (!iso || !/^\d{4}-\d{2}-\d{2}/.test(iso)) return;
+      const days = inDays(iso);
+      if (days < 0) alerts.push({lv:'danger',label:'期限切れ',msg:`<strong>${v['登録番号']}</strong> の${label}が ${iso} に期限切れ`});
+      else if (days < 90) alerts.push({lv:'warn',label:'まもなく',msg:`<strong>${v['登録番号']}</strong> の${label} あと${days}日（${iso}）`});
+    });
+  });
+  // 定期点検(3か月ごと): 稼働車両ごとに最終定期点検+3か月で判定
+  const TEIKI_KINDS = ['3カ月点検', '12カ月点検', '定期点検'];
+  (DATA['車両マスタ']||[]).forEach(v => {
+    if (v['減車年月日'] && v['減車年月日'] !== '-') return;
+    const name = v['登録番号'] || v['呼称'] || v['車両ID'] || '';
+    const recs = (DATA['整備記録']||[]).filter(m => m['車両ID'] === v['車両ID'] && TEIKI_KINDS.indexOf(m['種類']) !== -1 && m['実施年月日']);
+    if (recs.length === 0) {
+      alerts.push({lv:'warn',label:'要点検',msg:`<strong>${escapeHtml(name)}</strong> の定期点検記録がありません`});
+      return;
+    }
+    const last = recs.map(m => String(m['実施年月日'])).sort().pop();
+    const due = new Date(last); due.setMonth(due.getMonth() + 3);
+    const days = inDays(due);
+    if (days < 0) alerts.push({lv:'danger',label:'期限超過',msg:`<strong>${escapeHtml(name)}</strong> の定期点検が期限超過（前回 ${last}・${-days}日超過）`});
+    else if (days < 14) alerts.push({lv:'warn',label:'まもなく',msg:`<strong>${escapeHtml(name)}</strong> の定期点検 あと${days}日（前回 ${last}）`});
+  });
+  document.getElementById('alertCount').textContent = alerts.length;
+  const wrap = document.getElementById('alerts');
+  if (alerts.length === 0) {
+    wrap.innerHTML = '<div class="empty-state">期限切れ・近接の項目はありません</div>';
+    return;
+  }
+  wrap.innerHTML = alerts.slice(0,8).map(a => `
+    <div class="alert-row">
+      <div><span class="alert-tag ${a.lv}">${a.label}</span>${a.msg}</div>
+      <span class="alert-action">対応</span>
+    </div>`).join('');
+}
+
+/* ドライバー一覧 (退職者は既定で非表示) */
+let showRetiredDrivers = false;
+function toggleRetiredDrivers() {
+  showRetiredDrivers = !showRetiredDrivers;
+  const s = document.getElementById('driverSearch');
+  renderDriverList(s ? s.value : '');
+}
+function renderDriverList(filter='') {
+  const all = DATA['運転者マスタ'] || [];
+  const retiredCount = all.filter(d => d['運転者でなくなった年月日']).length;
+  let list = all.filter(d => showRetiredDrivers || !d['運転者でなくなった年月日']);
+  list = list.filter(d => !filter || (d['氏名']||'').includes(filter) || (d['ふりがな']||'').includes(filter));
+  const tg = document.getElementById('retiredToggle');
+  if (tg) {
+    const label = showRetiredDrivers ? '退職者を隠す' : ('退職者を表示 (' + retiredCount + ')');
+    tg.innerHTML = retiredCount === 0 ? ''
+      : '<span style="cursor:pointer;color:var(--primary);text-decoration:underline" onclick="toggleRetiredDrivers()">' + label + '</span>';
+  }
+  document.getElementById('driverItems').innerHTML = list.map((d,i) => `
+    <div class="driver-item ${i===0?'active':''}" onclick="selectDriver('${d['運転者ID']}',this)">
+      <div>
+        <div class="driver-item-name">${d['氏名']}</div>
+        <div class="driver-item-sub">${d['ふりがな']||''}</div>
+      </div>
+      <div class="driver-item-status ${d['運転者でなくなった年月日']?'retired':''}">${d['運転者でなくなった年月日']?'退':'在'}</div>
+    </div>`).join('') || '<div class="empty-state" style="padding:14px;font-size:12px">該当者がいません</div>';
+  if (list.length > 0) selectDriver(list[0]['運転者ID']);
+  else { const dd = document.getElementById('driverDetail'); if (dd) dd.innerHTML = '<div class="empty-state" style="padding:40px">運転者を選択してください</div>'; }
+}
+
+let currentTab = 'basic';
+function selectDriver(id, el) {
+  currentDriverId = id;
+  document.querySelectorAll('.driver-item').forEach(e => e.classList.remove('active'));
+  if (el) el.classList.add('active');
+  const d = DATA['運転者マスタ'].find(x => x['運転者ID'] === id);
+  if (!d) return;
+  renderDriverDetail(d);
+}
+
+function renderDriverDetail(d) {
+  const isRetired = !!d['運転者でなくなった年月日'];
+  const roles = [];
+  if (isRetired) roles.push(`<span class="badge danger">退職済 (${d['運転者でなくなった年月日']})</span>`);
+  else            roles.push('<span class="badge success">在籍中</span>');
+  if (d['常時選任運転者']) roles.push('<span class="badge success">常時選任運転者</span>');
+  if (d['運行管理者']) roles.push('<span class="badge">運行管理者</span>');
+  if (d['運行管理補助者']) roles.push('<span class="badge">運行管理補助者</span>');
+  if (d['整備管理者']) roles.push('<span class="badge">整備管理者</span>');
+  if (d['整備管理補助者']) roles.push('<span class="badge">整備管理補助者</span>');
+
+  const statusBtn = isRetired
+    ? `<button class="btn btn-secondary btn-sm" onclick="reactivateDriver('${d['運転者ID']}')" title="在籍に戻す">在籍に戻す</button>`
+    : `<button class="btn btn-secondary btn-sm" onclick="retireDriver('${d['運転者ID']}')" title="退職を記録">退職を記録</button>`;
+
+  const hasPhoto = !!d['写真ID'];
+  document.getElementById('driverDetail').innerHTML = `
+    <div class="driver-header">
+      <div class="driver-photo-wrap">
+        <div class="driver-photo" id="driverPhotoBox"><div class="ph">写真<br>未登録</div></div>
+        <div class="driver-photo-actions">
+          <button class="btn btn-secondary btn-sm" onclick="triggerPhotoUpload()">${hasPhoto?'変更':'写真登録'}</button>
+          ${hasPhoto ? '<button class="btn btn-secondary btn-sm" onclick="removeDriverPhoto(currentDriverId)">削除</button>' : ''}
+        </div>
+      </div>
+      <div class="driver-header-info">
+        <div class="name">${d['氏名']}</div>
+        <div class="furigana">${d['ふりがな']||''}・${d['運転者ID']}</div>
+        <div class="role-badges">${roles.join('')}</div>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center">
+        ${statusBtn}
+        <button class="btn btn-secondary btn-sm" onclick="openEditDriverModal(currentDriverId)">編集</button>
+        <select id="pdfPeriod" class="form-select" style="width:auto;font-size:11px;padding:4px 6px" title="台帳に出力する履歴の期間">
+          <option value="5" selected>履歴: 直近5年</option>
+          <option value="3">履歴: 直近3年</option>
+          <option value="all">履歴: 全期間</option>
+        </select>
+        <button class="btn btn-sm" onclick="exportDriverDocCall(currentDriverId)">台帳作成</button>
+      </div>
+    </div>
+    <div class="tabs">
+      ${tabBtn('basic','基本情報',d)}
+      ${tabBtn('license','免許',d)}
+      ${tabBtn('health','健診',d)}
+      ${tabBtn('instruction','指導・診断',d)}
+      ${tabBtn('accident','事故・違反',d)}
+      ${tabBtn('qualification','資格・講習',d)}
+      ${tabBtn('insurance','保険・異動',d)}
+    </div>
+    ${historyPeriodBar()}
+    <div class="tab-content">${renderTab(d)}</div>`;
+  if (hasPhoto) loadDriverPhoto(d['運転者ID']);
+}
+
+/* 運転者写真 表示/アップロード/削除 (写真はメモリにキャッシュし、タブ切替で再取得しない) */
+const driverPhotoCache = {};
+function setPhotoBox_(uri) {
+  const box = document.getElementById('driverPhotoBox');
+  if (box && uri) box.innerHTML = `<img src="${uri}" alt="運転者写真">`;
+}
+function loadDriverPhoto(driverId) {
+  if (driverPhotoCache[driverId] !== undefined) { setPhotoBox_(driverPhotoCache[driverId]); return; }
+  gasCall('getDriverPhoto', [driverId], (uri) => {
+    driverPhotoCache[driverId] = uri || '';
+    setPhotoBox_(driverPhotoCache[driverId]);
+  });
+}
+function triggerPhotoUpload() {
+  let inp = document.getElementById('driverPhotoInput');
+  if (!inp) {
+    inp = document.createElement('input');
+    inp.type = 'file'; inp.accept = 'image/*'; inp.id = 'driverPhotoInput';
+    inp.style.display = 'none';
+    inp.addEventListener('change', handlePhotoFile);
+    document.body.appendChild(inp);
+  }
+  inp.value = '';
+  inp.click();
+}
+function handlePhotoFile(ev) {
+  const file = ev.target.files && ev.target.files[0];
+  if (!file) return;
+  if (!/^image\//.test(file.type)) { alert('画像ファイルを選択してください'); return; }
+  const driverId = currentDriverId;
+  const reader = new FileReader();
+  reader.onload = function() {
+    const img = new Image();
+    img.onload = function() {
+      // 上三分身想定: 長辺を最大720pxに縮小してJPEG化
+      const maxEdge = 720;
+      let w = img.width, h = img.height;
+      if (Math.max(w, h) > maxEdge) {
+        const r = maxEdge / Math.max(w, h);
+        w = Math.round(w * r); h = Math.round(h * r);
+      }
+      const cv = document.createElement('canvas');
+      cv.width = w; cv.height = h;
+      cv.getContext('2d').drawImage(img, 0, 0, w, h);
+      const dataUrl = cv.toDataURL('image/jpeg', 0.85);
+      const base64 = dataUrl.split(',')[1];
+      const box = document.getElementById('driverPhotoBox');
+      if (box) box.innerHTML = `<img src="${dataUrl}" alt="運転者写真">`;
+      showToast('写真をアップロード中...');
+      driverPhotoCache[driverId] = dataUrl; // キャッシュ更新(再取得不要)
+      gasCall('saveDriverPhoto', [driverId, base64, 'image/jpeg', 'driver_' + driverId + '.jpg'], (res) => {
+        const d = (DATA['運転者マスタ']||[]).find(x => x['運転者ID'] === driverId);
+        if (d && res && res.fileId) d['写真ID'] = res.fileId;
+        showToast('写真を登録しました');
+        if (d) renderDriverDetail(d);
+      });
+    };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+}
+function removeDriverPhoto(driverId) {
+  if (!confirm('この運転者の写真を削除しますか?')) return;
+  gasCall('deleteDriverPhoto', [driverId], () => {
+    const d = (DATA['運転者マスタ']||[]).find(x => x['運転者ID'] === driverId);
+    if (d) d['写真ID'] = '';
+    driverPhotoCache[driverId] = ''; // キャッシュも空に
+    showToast('写真を削除しました');
+    if (d) renderDriverDetail(d);
+  });
+}
+function tabBtn(key,label,d) { return `<div class="tab ${currentTab===key?'active':''}" onclick="setTab('${key}','${d['運転者ID']}')">${label}</div>`; }
+function setTab(t,id) { currentTab = t; selectDriver(id); }
+
+/* 履歴の表示期間フィルタ (0 = 全期間) */
+let historyYears = 3;
+function setHistoryYears(v) { historyYears = (v === 'all') ? 0 : parseInt(v, 10); selectDriver(currentDriverId); }
+function withinHistYears(dateStr) {
+  if (!historyYears) return true;
+  const y = parseInt(String(dateStr || '').slice(0, 4), 10);
+  if (!y) return true; // 日付不明は残す
+  return y >= (new Date().getFullYear() - (historyYears - 1));
+}
+function histFilter(items, dateCol) { return items.filter(x => withinHistYears(x[dateCol])); }
+function historyPeriodBar() {
+  if (['health','instruction','accident','qualification'].indexOf(currentTab) === -1) return '';
+  var opt = function(v, label) {
+    var cur = (v === 'all') ? 0 : parseInt(v, 10);
+    return '<option value="' + v + '"' + (historyYears === cur ? ' selected' : '') + '>' + label + '</option>';
+  };
+  return '<div style="display:flex;justify-content:flex-end;align-items:center;gap:6px;padding:8px 4px 0;font-size:11px;color:var(--text-muted)">表示期間: ' +
+    '<select class="form-select" style="width:auto;font-size:11px;padding:3px 6px" onchange="setHistoryYears(this.value)">' +
+    opt('3', '直近3年') + opt('5', '直近5年') + opt('all', '全期間') +
+    '</select></div>';
+}
+
+function renderTab(d) {
+  const id = d['運転者ID'];
+  if (currentTab === 'basic') {
+    const f = (k) => d[k] ? `<div class="field-value">${escapeHtml(d[k])}</div>` : `<div class="field-value empty">—</div>`;
+    return `<div class="field-grid">
+      <div><div class="field-label">氏名</div>${f('氏名')}</div>
+      <div><div class="field-label">ふりがな</div>${f('ふりがな')}</div>
+      <div><div class="field-label">生年月日</div>${f('生年月日')}</div>
+      <div><div class="field-label">住所</div>${f('住所')}</div>
+      <div><div class="field-label">雇入年月日</div>${f('雇入年月日')}</div>
+      <div><div class="field-label">運転者選任年月日</div>${f('運転者選任年月日')}</div>
+      <div><div class="field-label">個人携帯</div>${f('個人携帯')}</div>
+      <div><div class="field-label">貸与携帯</div>${f('貸与携帯')}</div>
+      <div><div class="field-label">メールアドレス</div>${f('メール')}</div>
+      <div><div class="field-label">ETCカード</div>${f('ETCカード')}</div>
+      <div><div class="field-label">ガソリンカード</div>${f('ガソリンカード')}</div>
+      <div><div class="field-label">緊急連絡先</div>${f('緊急連絡先')}</div>
+      <div><div class="field-label">通勤手段</div>${f('通勤手段')}</div>
+      <div><div class="field-label">通勤時間</div>${f('通勤時間')}</div>
+    </div>`;
+  }
+  if (currentTab === 'license') {
+    const items = DATA['免許履歴'].filter(x => x['運転者ID'] === id);
+    return addBtn('免許履歴', id) +
+      (items.length === 0 ? empty('免許記録がありません')
+        : actionTable('免許履歴', ['免許証番号','交付年月日','種類','有効期間','条件','備考'], items, id,
+            x => [x['免許証番号']||'', x['免許交付年月日']||'', x['免許種類']||'(未入力)', expiryBadge(x['有効期間']), x['免許条件']||'', x['備考']||'']));
+  }
+  if (currentTab === 'health') {
+    const items = histFilter(DATA['健康診断歴'].filter(x => x['運転者ID'] === id), '実施年月日').sort((a,b)=>(b['実施年月日']||'').localeCompare(a['実施年月日']||''));
+    return addBtn('健康診断歴', id) +
+      (items.length === 0 ? empty('健診記録がありません')
+        : actionTable('健康診断歴', ['実施年月日','種類','実施機関','結果概要'], items, id,
+            x => [x['実施年月日']||'', badgeOf(x['種類']||'—'), x['実施機関']||'—', x['結果概要']||'—']));
+  }
+  if (currentTab === 'instruction') {
+    const inst = histFilter(DATA['特別指導歴'].filter(x => x['運転者ID'] === id), '指導年月日');
+    const apt = histFilter(DATA['適性診断歴'].filter(x => x['運転者ID'] === id), '診断年月日');
+    return `<div class="tab-section-title">特別指導 (${inst.length}件)</div>` +
+      addBtn('特別指導歴', id) +
+      (inst.length ? actionTable('特別指導歴', ['指導年月日','種類','内容'], inst, id,
+          x => [x['指導年月日']||'', x['種類']||'—', x['内容']||'']) : empty('記録なし')) +
+      `<div class="tab-section-title" style="margin-top:18px">適性診断 (${apt.length}件)</div>` +
+      addBtn('適性診断歴', id) +
+      (apt.length ? actionTable('適性診断歴', ['診断年月日','種類','内容・所見'], apt, id,
+          x => [x['診断年月日']||'', x['種類']||'—', x['内容・所見']||'']) : empty('記録なし'));
+  }
+  if (currentTab === 'accident') {
+    const acc = histFilter(DATA['事故歴'].filter(x => x['運転者ID'] === id), '発生年月日');
+    const vio = histFilter(DATA['違反歴'].filter(x => x['運転者ID'] === id), '発生年月日');
+    return `<div class="tab-section-title">交通事故歴 (${acc.length}件)</div>` +
+      addBtn('事故歴', id) +
+      (acc.length ? actionTable('事故歴', ['発生年月日','車両番号','事故記録No','概要'], acc, id,
+          x => [x['発生年月日']||'', x['車両番号']||'—', x['事故記録No']||'—', x['事故種類・概要']||'']) : empty('事故歴なし')) +
+      `<div class="tab-section-title" style="margin-top:18px">交通違反歴 (${vio.length}件)</div>` +
+      addBtn('違反歴', id) +
+      (vio.length ? actionTable('違反歴', ['発生年月日','概要'], vio, id,
+          x => [x['発生年月日']||'', x['概要']||'']) : empty('違反歴なし'));
+  }
+  if (currentTab === 'qualification') {
+    const items = histFilter(DATA['講習・資格歴'].filter(x => x['運転者ID'] === id), '取得・実施年月日').sort((a,b)=>(b['取得・実施年月日']||'').localeCompare(a['取得・実施年月日']||''));
+    return addBtn('講習・資格歴', id) +
+      (items.length === 0 ? empty('資格・講習記録がありません')
+        : actionTable('講習・資格歴', ['取得・実施年月日','区分','実施機関','内容・所見'], items, id,
+            x => [x['取得・実施年月日']||'', x['区分']||'', x['実施機関']||'—', x['内容・所見']||'']));
+  }
+  if (currentTab === 'insurance') {
+    const ins = DATA['保険加入'].filter(x => x['運転者ID'] === id);
+    const tr = DATA['異動履歴'].filter(x => x['運転者ID'] === id);
+    return `<div class="tab-section-title">保険加入</div>` +
+      addBtn('保険加入', id) +
+      (ins.length ? actionTable('保険加入', ['種類','加入年月日','備考'], ins, id,
+          x => [x['種類']||'', x['加入年月日']||'', x['備考']||'']) : empty('記録なし')) +
+      `<div class="tab-section-title" style="margin-top:18px">社内異動履歴</div>` +
+      addBtn('異動履歴', id) +
+      (tr.length ? actionTable('異動履歴', ['配属年月日','配属事業所','職務・業務内容'], tr, id,
+          x => [x['配属年月日']||'', x['配属事業所']||'', x['職務・業務内容']||'']) : empty('記録なし'));
+  }
+  return '';
+}
+
+function table(headers, rows) {
+  return `<div class="tbl-wrap"><table><thead><tr>${headers.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+function empty(msg) { return `<div class="empty-state">${msg}</div>`; }
+function badgeOf(s) { return `<span class="badge">${s}</span>`; }
+function expiryBadge(d) {
+  if (!d) return '';
+  const diff = Math.floor((new Date(d) - TODAY) / 86400000);
+  if (diff < 0) return `<span class="badge danger">${d} 期限切れ</span>`;
+  if (diff < 90) return `<span class="badge warn">${d}（あと${diff}日）</span>`;
+  return d;
+}
+
+/* スケジュール */
+let calCurYear = (new Date()).getFullYear();
+let calCurMonth = (new Date()).getMonth(); // 0-indexed
+function changeCalMonth(diff) {
+  let m = calCurMonth + diff;
+  let y = calCurYear;
+  while (m < 0) { m += 12; y -= 1; }
+  while (m > 11) { m -= 12; y += 1; }
+  calCurYear = y; calCurMonth = m;
+  renderSchedule();
+}
+function renderSchedule() {
+  const grid = document.getElementById('calGrid');
+  const year = calCurYear, month = calCurMonth;
+  // 月ラベル更新
+  const lbl = document.getElementById('calMonthLabel');
+  if (lbl) lbl.textContent = `${year}年 ${month+1}月`;
+  const firstDow = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month+1, 0).getDate();
+  const cells = [];
+  for (let i=0; i<firstDow; i++) cells.push('<div class="cal-cell empty"></div>');
+  for (let d=1; d<=daysInMonth; d++) {
+    const dateStr = `${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const dow = (firstDow + d - 1) % 7;
+    const holiday = (DATA['_祝日'] || {})[dateStr] || '';
+    const today = new Date(); const isToday = (year === today.getFullYear() && month === today.getMonth() && d === today.getDate());
+    const entries = scheduleMap[dateStr] || [];
+    // 全員休みフラグ
+    const offCount = entries.filter(e => e.種別 === '休み').length;
+    const allOff = offCount > 0 && offCount === ACTIVE_DRIVERS.length;
+    const cls = ['cal-cell'];
+    if (isToday) cls.push('today');
+    if (allOff) cls.push('holiday');
+    const dayCls = ['day-num'];
+    if (dow === 0) dayCls.push('sun');
+    else if (dow === 6) dayCls.push('sat');
+    if (holiday && dayCls.indexOf('sun') === -1) dayCls.push('sun'); // 祝日も赤字
+    // 種別ごとにタグを構成。最大5件まで表示、それ以上は「+N」
+    const tagsHtml = entries.slice(0, 5).map(e => {
+      const t = SCH_TYPES[e.種別];
+      if (!t) return '';
+      let label;
+      if (e.種別 === '休み') {
+        label = (e.対象名 || '').split(' ')[0];
+      } else if (e.種別 === '整備予定' || e.種別 === '修理予定') {
+        // 車両: 末尾4桁(番号)
+        const m = String(e.対象名 || '').match(/(\d{3,4})$/);
+        label = m ? m[1] : (e.対象名 || '');
+      } else if (e.種別 === '研修・講習') {
+        label = (e.対象名 || '').split(' ')[0];
+      } else {
+        label = (e.内容 || '').slice(0, 6);
+      }
+      return `<span class="sch-tag ${t.cls}" title="${escapeHtml(e.種別 + ' / ' + (e.対象名||'') + ' / ' + (e.内容||''))}">${t.tag} ${escapeHtml(label)}</span>`;
+    }).join('');
+    const more = entries.length > 5 ? `<span class="sch-tag memo">+${entries.length-5}</span>` : '';
+    cells.push(`<div class="${cls.join(' ')}" onclick="openScheduleModal('${dateStr}')" title="${holiday?escapeHtml(holiday):''}"><div class="${dayCls.join(' ')}">${d}</div>${tagsHtml}${more}</div>`);
+  }
+  grid.innerHTML = cells.join('');
+}
+
+function escapeHtml(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+/* ACTIVE_DRIVERS を再計算して関連画面を再描画 */
+function refreshActiveDrivers() {
+  window.ACTIVE_DRIVERS = (DATA['運転者マスタ']||[]).filter(x => !x['運転者でなくなった年月日']);
+  ACTIVE_DRIVERS = window.ACTIVE_DRIVERS;
+  renderAlerts && renderAlerts();
+  renderDriverList && renderDriverList();
+  renderSchedule && renderSchedule();
+  if (typeof renderTenko === 'function') renderTenko();
+  updateHomeStats && updateHomeStats();
+}
+
+/* ホーム上部の「在籍ドライバー」などのカウント更新 */
+/* 設定(事業者情報) */
+function applyOrgName() {
+  const org = (DATA['_設定'] || {})['事業者名'] || '';
+  const sub = document.getElementById('orgNameSub'); if (sub) sub.textContent = org || 'Guild-Tools';
+  const top = document.getElementById('orgNameTop'); if (top) top.textContent = org;
+}
+function renderSettings() {
+  const s = (DATA['_設定'] || {});
+  const ad = window.ACTIVE_DRIVERS || [];
+  const mgrs = ad.filter(d => d['運行管理者']).map(d => d['氏名']);
+  const hojo = ad.filter(d => d['運行管理補助者']).map(d => d['氏名']);
+  const body = document.getElementById('settingsBody');
+  if (!body) return;
+  const vehicles = (DATA['車両マスタ']||[]).filter(v => !v['減車年月日'] || v['減車年月日']==='-');
+  const vehRows = ad.map(d => {
+    const cur = d['担当車両'] || '';
+    const opts = '<option value="">（未設定）</option>' + vehicles.map(v =>
+      '<option value="'+escapeHtml(v['車両ID'])+'"'+(String(v['車両ID'])===String(cur)?' selected':'')+'>'+escapeHtml(v['登録番号']||v['呼称']||v['車両ID'])+'</option>'
+    ).join('');
+    return '<tr><td style="padding:4px 10px;border-bottom:1px solid var(--border-light)">'+escapeHtml(d['氏名'])+'</td>'
+      + '<td style="padding:4px 10px;border-bottom:1px solid var(--border-light)"><select class="form-select" style="width:auto" onchange="saveDriverVehicleCall(\''+d['運転者ID']+'\', this.value)">'+opts+'</select></td></tr>';
+  }).join('');
+  body.innerHTML =
+    '<div class="field-grid">'
+    + '<div><div class="field-label">事業者名</div><input class="form-input" id="setOrgName" value="' + escapeHtml(s['事業者名'] || '') + '"></div>'
+    + '<div><div class="field-label">事業所</div><input class="form-input" id="setOffice" value="' + escapeHtml(s['事業所'] || '') + '"></div>'
+    + '<div><div class="field-label">乗務前点呼の既定時刻</div><input type="time" class="form-input" id="setPreTime" value="' + escapeHtml(s['乗務前点呼の既定時刻'] || '07:30') + '"></div>'
+    + '<div><div class="field-label">既定の点呼執行者</div><select class="form-select" id="setDefExec"><option value="">（未設定）</option>'
+      + ad.filter(d => d['運行管理者']||d['運行管理補助者']).map(d => '<option'+(d['氏名']===s['既定の点呼執行者']?' selected':'')+'>'+escapeHtml(d['氏名'])+'</option>').join('')
+      + '</select></div>'
+    + '<div><div class="field-label">運行管理者</div><div class="field-value">' + (mgrs.length ? escapeHtml(mgrs.join('、')) : '未設定') + '</div></div>'
+    + '<div><div class="field-label">運行管理補助者</div><div class="field-value">' + (hojo.length ? (escapeHtml(hojo.join('、')) + '（' + hojo.length + '名）') : 'なし') + '</div></div>'
+    + '</div>'
+    + '<div style="margin-top:12px"><button class="btn btn-sm" onclick="saveSettingsCall()">保存</button> '
+    + '<span style="font-size:11px;color:var(--text-muted)">運行管理者・補助者は運転者台帳の役割設定から自動表示</span></div>'
+    + '<div style="margin-top:18px"><div class="card-title" style="font-size:13px">担当車両設定</div>'
+    + '<div style="font-size:11px;color:var(--text-muted);margin-bottom:6px">点呼の車両の既定になります（乗り換え時は点呼画面で変更可）。選ぶと即保存されます。</div>'
+    + '<table style="border-collapse:collapse;font-size:12px"><tr style="background:#F5F7F9"><th style="padding:4px 10px;text-align:left">運転者</th><th style="padding:4px 10px;text-align:left">担当車両</th></tr>'
+    + vehRows + '</table></div>';
+}
+function saveSettingsCall() {
+  const payload = {
+    '事業者名': (document.getElementById('setOrgName') || {}).value || '',
+    '事業所': (document.getElementById('setOffice') || {}).value || '',
+    '乗務前点呼の既定時刻': (document.getElementById('setPreTime') || {}).value || '',
+    '既定の点呼執行者': (document.getElementById('setDefExec') || {}).value || ''
+  };
+  if (!DATA['_設定']) DATA['_設定'] = {};
+  DATA['_設定']['事業者名'] = payload['事業者名'];
+  DATA['_設定']['事業所'] = payload['事業所'];
+  DATA['_設定']['乗務前点呼の既定時刻'] = payload['乗務前点呼の既定時刻'];
+  DATA['_設定']['既定の点呼執行者'] = payload['既定の点呼執行者'];
+  applyOrgName();
+  showToast('設定を保存しました');
+  gasCall('saveSettings', [payload], () => {});
+}
+function saveDriverVehicleCall(driverId, vehicleId) {
+  const d = (DATA['運転者マスタ']||[]).find(x => x['運転者ID'] === driverId);
+  if (d) d['担当車両'] = vehicleId;
+  showToast('担当車両を更新しました');
+  gasCall('saveDriverVehicle', [driverId, vehicleId], () => {});
+}
+
+function updateHomeStats() {
+  // 今日の日付ラベル
+  const lbl = document.getElementById('todayLabel');
+  if (lbl) {
+    const ymd = new Date();
+    const dow = ['日','月','火','水','木','金','土'][ymd.getDay()];
+    lbl.textContent = `${ymd.getFullYear()}年${ymd.getMonth()+1}月${ymd.getDate()}日(${dow})`;
+  }
+  const ad = window.ACTIVE_DRIVERS || [];
+  const mgr = ad.filter(d => d['運行管理者'] || d['運行管理補助者']).length;
+  const stats = document.querySelectorAll('.stats .stat-card');
+  // 本日の点呼(stats[0]): 完了数 / 在籍数, 未点呼数
+  if (stats.length >= 1) {
+    const ymd2 = new Date();
+    const todayS = ymd2.getFullYear() + '-' + String(ymd2.getMonth()+1).padStart(2,'0') + '-' + String(ymd2.getDate()).padStart(2,'0');
+    let done = 0, pending = 0;
+    ad.forEach(d => {
+      const rec = (DATA['点呼記録']||[]).find(r => String(r['日付'])===todayS && String(r['運転者ID'])===String(d['運転者ID']));
+      if (rec && rec['乗務後時刻']) done++;
+      else if (!rec || !rec['乗務前時刻']) pending++;
+    });
+    const sv = stats[0].querySelector('.stat-value'); if (sv) sv.textContent = done + ' / ' + ad.length;
+    const ss = stats[0].querySelector('.stat-sub'); if (ss) ss.textContent = '未点呼 ' + pending + '名';
+  }
+  if (stats.length >= 3) {
+    stats[2].querySelector('.stat-value').textContent = ad.length;
+    const sub = stats[2].querySelector('.stat-sub');
+    if (sub) sub.textContent = `うち管理者 ${mgr}`;
+  }
+  // 点呼画面の稼働/出動ラベル
+  const tvd = document.getElementById('tenkoVehDrvLabel');
+  if (tvd) {
+    const vc = (DATA['車両マスタ']||[]).filter(v => !v['減車年月日'] || v['減車年月日']==='-').length;
+    tvd.innerHTML = `<strong>${vc}台 / ${ad.length}名</strong>`;
+  }
+  // 点呼画面の運行管理者ラベル
+  const tmgr = document.getElementById('tenkoMgrLabel');
+  if (tmgr) {
+    const m = ad.find(d => d['運行管理者']);
+    tmgr.textContent = m ? m['氏名'] : '未設定';
+  }
+  const vehicles = (DATA['車両マスタ']||[]).filter(v => !v['減車年月日'] || v['減車年月日']==='-');
+  if (stats.length >= 4) {
+    stats[3].querySelector('.stat-value').textContent = vehicles.length;
+  }
+}
+
+/* 退職を記録 */
+function retireDriver(id) {
+  const d = (DATA['運転者マスタ']||[]).find(x => x['運転者ID'] === id);
+  if (!d) return;
+  const today = new Date().toISOString().slice(0,10);
+  const date = prompt(`${d['氏名']} さんの退職日(YYYY-MM-DD)`, today);
+  if (!date) return;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { alert('日付の形式が正しくありません'); return; }
+  const reason = prompt('退職理由(任意)', '') || '';
+  // ローカル更新
+  d['運転者でなくなった年月日'] = date;
+  d['退職理由'] = reason;
+  // バックエンドへ保存
+  if (typeof google !== 'undefined' && google.script && google.script.run) {
+    google.script.run
+      .withSuccessHandler(() => { showToast(`${d['氏名']} を退職に変更`); })
+      .withFailureHandler(e => { alert('保存失敗: ' + e.message); })
+      .updateRowById('運転者マスタ', '運転者ID', id, { '運転者でなくなった年月日': date, '退職理由': reason });
+  } else {
+    showToast(`(ローカルのみ) ${d['氏名']} を退職に変更`);
+  }
+  refreshActiveDrivers();
+  renderDriverDetail(d);
+}
+
+/* 在籍に戻す */
+function reactivateDriver(id) {
+  const d = (DATA['運転者マスタ']||[]).find(x => x['運転者ID'] === id);
+  if (!d) return;
+  if (!confirm(`${d['氏名']} さんを在籍中に戻しますか?\n(退職日・退職理由がクリアされます)`)) return;
+  d['運転者でなくなった年月日'] = '';
+  d['退職理由'] = '';
+  if (typeof google !== 'undefined' && google.script && google.script.run) {
+    google.script.run
+      .withSuccessHandler(() => { showToast(`${d['氏名']} を在籍に戻しました`); })
+      .withFailureHandler(e => { alert('保存失敗: ' + e.message); })
+      .updateRowById('運転者マスタ', '運転者ID', id, { '運転者でなくなった年月日': '', '退職理由': '' });
+  } else {
+    showToast(`(ローカルのみ) ${d['氏名']} を在籍に戻しました`);
+  }
+  refreshActiveDrivers();
+  renderDriverDetail(d);
+}
+
+
+/* ============================================================
+ * GAS環境判定 + 統一呼び出しラッパー
+ * ============================================================ */
+function isGasEnv() {
+  return typeof google !== 'undefined' && google.script && google.script.run;
+}
+
+function gasCall(method, args, onSuccess, onError) {
+  if (!isGasEnv()) {
+    showToast('デモ環境: ' + method + ' は本番(GASデプロイ後)で動作します');
+    if (onSuccess) onSuccess({ ok: true, demo: true });
+    return;
+  }
+  let runner = google.script.run
+    .withSuccessHandler(onSuccess || function(){})
+    .withFailureHandler(onError || function(e){ alert(method + ' 失敗: ' + e.message); });
+  runner[method].apply(runner, args || []);
+}
+
+/* ============================================================
+ * 新規登録: 運転者
+ * ============================================================ */
+function nextDriverId() {
+  const existing = (DATA['運転者マスタ']||[]).map(d => d['運転者ID']||'').filter(x => /^D\d+$/.test(x));
+  let max = 0;
+  existing.forEach(x => { const n = parseInt(x.slice(1)); if (n > max) max = n; });
+  return 'D' + String(max+1).padStart(3,'0');
+}
+
+function openNewDriverModal() {
+  currentSaveHandler = saveNewDriver;
+  modalContext = null;
+  modalDraft = [];
+  const newId = nextDriverId();
+  document.getElementById('modalTitle').textContent = `運転者の新規登録 (ID自動採番: ${newId})`;
+  document.getElementById('modalBody').innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div><div class="field-label">運転者ID</div><input class="form-input" id="newDrvId" value="${newId}" readonly style="background:#F3F4F6"></div>
+      <div><div class="field-label">氏名 <span style="color:var(--danger)">*</span></div><input class="form-input" id="newDrvName" placeholder="例: 山田 太郎"></div>
+      <div><div class="field-label">ふりがな</div><input class="form-input" id="newDrvKana" placeholder="例: やまだ たろう"></div>
+      <div><div class="field-label">生年月日</div><input class="form-input" type="date" id="newDrvBirth"></div>
+      <div><div class="field-label">雇入年月日 <span style="color:var(--danger)">*</span></div><input class="form-input" type="date" id="newDrvHire"></div>
+      <div><div class="field-label">運転者選任年月日</div><input class="form-input" type="date" id="newDrvAssign"></div>
+      <div style="grid-column:span 2"><div class="field-label">住所</div><input class="form-input" id="newDrvAddr"></div>
+      <div><div class="field-label">個人携帯</div><input class="form-input" id="newDrvPhone"></div>
+      <div><div class="field-label">貸与携帯</div><input class="form-input" id="newDrvPhone2"></div>
+      <div><div class="field-label">メール</div><input class="form-input" id="newDrvMail"></div>
+      <div><div class="field-label">緊急連絡先</div><input class="form-input" id="newDrvEmg"></div>
+      <div><div class="field-label">ETCカード</div><input class="form-input" id="newDrvEtc"></div>
+      <div><div class="field-label">ガソリンカード</div><input class="form-input" id="newDrvGas"></div>
+      <div><div class="field-label">通勤手段</div><input class="form-input" id="newDrvCommute"></div>
+      <div><div class="field-label">通勤時間</div><input class="form-input" id="newDrvCommuteTime"></div>
+    </div>
+    <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border-light)">
+      <div class="field-label">役割(複数可)</div>
+      <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:13px">
+        <label><input type="checkbox" id="newDrvJoinin"> 常時選任運転者</label>
+        <label><input type="checkbox" id="newDrvUnkan"> 運行管理者</label>
+        <label><input type="checkbox" id="newDrvUnkanHojo"> 運行管理補助者</label>
+        <label><input type="checkbox" id="newDrvSeibi"> 整備管理者</label>
+        <label><input type="checkbox" id="newDrvSeibiHojo"> 整備管理補助者</label>
+      </div>
+    </div>
+  `;
+  document.getElementById('modal').classList.remove('hidden');
+}
+
+function saveNewDriver() {
+  const id = document.getElementById('newDrvId').value;
+  const name = document.getElementById('newDrvName').value.trim();
+  const hire = document.getElementById('newDrvHire').value;
+  if (!name) { alert('氏名を入力してください'); return false; }
+  if (!hire) { alert('雇入年月日を入力してください'); return false; }
+  const record = {
+    '運転者ID': id,
+    '氏名': name,
+    'ふりがな': document.getElementById('newDrvKana').value.trim(),
+    '生年月日': document.getElementById('newDrvBirth').value,
+    '雇入年月日': hire,
+    '運転者選任年月日': document.getElementById('newDrvAssign').value || hire,
+    '住所': document.getElementById('newDrvAddr').value.trim(),
+    '個人携帯': document.getElementById('newDrvPhone').value.trim(),
+    '貸与携帯': document.getElementById('newDrvPhone2').value.trim(),
+    'メール': document.getElementById('newDrvMail').value.trim(),
+    '緊急連絡先': document.getElementById('newDrvEmg').value.trim(),
+    'ETCカード': document.getElementById('newDrvEtc').value.trim(),
+    'ガソリンカード': document.getElementById('newDrvGas').value.trim(),
+    '通勤手段': document.getElementById('newDrvCommute').value.trim(),
+    '通勤時間': document.getElementById('newDrvCommuteTime').value.trim(),
+    '常時選任運転者': document.getElementById('newDrvJoinin').checked,
+    '運行管理者': document.getElementById('newDrvUnkan').checked,
+    '運行管理補助者': document.getElementById('newDrvUnkanHojo').checked,
+    '整備管理者': document.getElementById('newDrvSeibi').checked,
+    '整備管理補助者': document.getElementById('newDrvSeibiHojo').checked,
+    '運転者でなくなった年月日': null,
+    '退職理由': null
+  };
+  // ローカル反映
+  if (!DATA['運転者マスタ']) DATA['運転者マスタ'] = [];
+  DATA['運転者マスタ'].push(record);
+  refreshActiveDrivers();
+  // GAS保存
+  gasCall('appendRow', ['運転者マスタ', record], () => showToast(`運転者 ${name} を登録しました (${id})`));
+  return true;
+}
+
+/* ============================================================
+ * 新規登録: 車両
+ * ============================================================ */
+function nextVehicleId() {
+  const existing = (DATA['車両マスタ']||[]).map(v => v['車両ID']||'').filter(x => /^V\d+$/.test(x));
+  let max = 0;
+  existing.forEach(x => { const n = parseInt(x.slice(1)); if (n > max) max = n; });
+  return 'V' + String(max+1).padStart(3,'0');
+}
+
+function openNewVehicleModal() {
+  currentSaveHandler = saveNewVehicle;
+  modalContext = null;
+  modalDraft = [];
+  const newId = nextVehicleId();
+  document.getElementById('modalTitle').textContent = `車両の新規登録 (ID自動採番: ${newId})`;
+  document.getElementById('modalBody').innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div><div class="field-label">車両ID</div><input class="form-input" id="newVehId" value="${newId}" readonly style="background:#F3F4F6"></div>
+      <div><div class="field-label">登録番号 <span style="color:var(--danger)">*</span></div><input class="form-input" id="newVehReg" placeholder="例: 足立102あ3072"></div>
+      <div><div class="field-label">呼称</div><input class="form-input" id="newVehName" placeholder="例: 3tウイングゲート"></div>
+      <div><div class="field-label">車名(メーカー)</div><input class="form-input" id="newVehMaker" placeholder="例: 三菱"></div>
+      <div><div class="field-label">形状</div><input class="form-input" id="newVehShape" placeholder="例: バン"></div>
+      <div><div class="field-label">機能</div><input class="form-input" id="newVehFunc" placeholder="例: W・PG"></div>
+      <div><div class="field-label">車体番号</div><input class="form-input" id="newVehBody"></div>
+      <div><div class="field-label">型式</div><input class="form-input" id="newVehModel"></div>
+      <div><div class="field-label">外寸cm (長x幅x高)</div><input class="form-input" id="newVehDim" placeholder="例: 644x222x320"></div>
+      <div><div class="field-label">最大積載量</div><input class="form-input" id="newVehLoad" placeholder="例: 3,250kg"></div>
+      <div><div class="field-label">初年度登録年月</div><input class="form-input" type="date" id="newVehReg1"></div>
+      <div><div class="field-label">車検証有効期限</div><input class="form-input" type="date" id="newVehSyaken"></div>
+    </div>
+  `;
+  document.getElementById('modal').classList.remove('hidden');
+}
+
+function saveNewVehicle() {
+  const id = document.getElementById('newVehId').value;
+  const reg = document.getElementById('newVehReg').value.trim();
+  if (!reg) { alert('登録番号を入力してください'); return false; }
+  const record = {
+    '車両ID': id,
+    '登録番号': reg,
+    '呼称': document.getElementById('newVehName').value.trim(),
+    '車名': document.getElementById('newVehMaker').value.trim(),
+    '形状': document.getElementById('newVehShape').value.trim(),
+    '機能': document.getElementById('newVehFunc').value.trim(),
+    '車体番号': document.getElementById('newVehBody').value.trim(),
+    '型式': document.getElementById('newVehModel').value.trim(),
+    '外寸cm': document.getElementById('newVehDim').value.trim(),
+    '最大積載量': document.getElementById('newVehLoad').value.trim(),
+    '初年度登録年月': document.getElementById('newVehReg1').value,
+    '車検証有効期限': document.getElementById('newVehSyaken').value,
+    '減車年月日': null
+  };
+  if (!DATA['車両マスタ']) DATA['車両マスタ'] = [];
+  DATA['車両マスタ'].push(record);
+  if (typeof renderVehicleList === 'function') renderVehicleList();
+  updateHomeStats && updateHomeStats();
+  gasCall('appendRow', ['車両マスタ', record], () => showToast(`車両 ${reg} を登録しました (${id})`));
+  return true;
+}
+
+/* ============================================================
+ * 整備記録 新規追加
+ * ============================================================ */
+function nextMaintId() {
+  const existing = (DATA['整備記録']||[]).map(m => m['整備記録ID']||'').filter(x => /^M\d+$/.test(x));
+  let max = 0;
+  existing.forEach(x => { const n = parseInt(x.slice(1)); if (n > max) max = n; });
+  return 'M' + String(max+1).padStart(4,'0');
+}
+
+function openNewMaintModal() {
+  currentSaveHandler = saveNewMaint;
+  modalContext = null;
+  modalDraft = [];
+  const newId = nextMaintId();
+  const vehicles = (DATA['車両マスタ']||[]).filter(v => !v['減車年月日'] || v['減車年月日']==='-');
+  const vehicleOpts = vehicles.map(v => `<option value="${v['車両ID']}|${v['登録番号']||v['呼称']||v['車両ID']}">${escapeHtml(v['登録番号']||v['呼称'])} (${v['車両ID']})</option>`).join('');
+  const today = new Date().toISOString().slice(0,10);
+  document.getElementById('modalTitle').textContent = `点検実施を記録 (ID自動採番: ${newId})`;
+  document.getElementById('modalBody').innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div><div class="field-label">整備記録ID</div><input class="form-input" id="newMntId" value="${newId}" readonly style="background:#F3F4F6"></div>
+      <div><div class="field-label">車両 <span style="color:var(--danger)">*</span></div><select class="form-select" id="newMntVehicle">${vehicleOpts}</select></div>
+      <div><div class="field-label">実施年月日 <span style="color:var(--danger)">*</span></div><input class="form-input" type="date" id="newMntDate" value="${today}"></div>
+      <div><div class="field-label">種類 <span style="color:var(--danger)">*</span></div>
+        <select class="form-select" id="newMntKind">
+          <option>3カ月点検</option>
+          <option>12カ月点検</option>
+          <option>スポット修理</option>
+        </select>
+      </div>
+      <div style="grid-column:span 2"><div class="field-label">内容</div><input class="form-input" id="newMntContent" placeholder="例: 異常なし / バッテリー交換 等"></div>
+      <div style="grid-column:span 2"><div class="field-label">メモ</div><input class="form-input" id="newMntMemo" placeholder="例: 〇〇整備工場で実施"></div>
+    </div>
+  `;
+  document.getElementById('modal').classList.remove('hidden');
+}
+
+function saveNewMaint() {
+  const id = document.getElementById('newMntId').value;
+  const v = document.getElementById('newMntVehicle').value || '|';
+  const [vid, vreg] = v.split('|');
+  const dt = document.getElementById('newMntDate').value;
+  const kind = document.getElementById('newMntKind').value;
+  if (!vid) { alert('車両を選択してください'); return false; }
+  if (!dt) { alert('実施年月日を入力してください'); return false; }
+  const record = {
+    '整備記録ID': id,
+    '車両ID': vid,
+    '登録番号': vreg,
+    '実施年月日': dt,
+    '日付精度': '日まで確定',
+    '種類': kind,
+    '内容': document.getElementById('newMntContent').value.trim(),
+    '備考': document.getElementById('newMntMemo').value.trim()
+  };
+  if (!DATA['整備記録']) DATA['整備記録'] = [];
+  DATA['整備記録'].push(record);
+  if (typeof renderMaintenance === 'function') renderMaintenance();
+  gasCall('appendRow', ['整備記録', record], () => showToast(`整備記録を追加しました (${id})`));
+  return true;
+}
+
+function openMaintEditModal(idx) {
+  const r = (DATA['整備記録']||[])[idx];
+  if (!r) return;
+  currentSaveHandler = function() { return saveEditMaint(r); };
+  modalContext = null;
+  const vehicles = (DATA['車両マスタ']||[]).filter(v => !v['減車年月日'] || v['減車年月日']==='-');
+  const vehicleOpts = vehicles.map(v => `<option value="${v['車両ID']}|${v['登録番号']||v['呼称']||v['車両ID']}" ${r['車両ID']===v['車両ID']?'selected':''}>${escapeHtml(v['登録番号']||v['呼称'])} (${v['車両ID']})</option>`).join('');
+  document.getElementById('modalTitle').textContent = `整備記録の編集 (${r['整備記録ID']||''})`;
+  document.getElementById('modalBody').innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div><div class="field-label">整備記録ID</div><input class="form-input" id="emMntId" value="${escapeHtml(r['整備記録ID']||'')}" readonly style="background:#F3F4F6"></div>
+      <div><div class="field-label">車両</div><select class="form-select" id="emMntVehicle">${vehicleOpts}</select></div>
+      <div><div class="field-label">実施年月日</div><input class="form-input" type="date" id="emMntDate" value="${escapeHtml(r['実施年月日']||'')}"></div>
+      <div><div class="field-label">種類</div>
+        <select class="form-select" id="emMntKind">
+          ${['3カ月点検','12カ月点検','定期点検','スポット修理'].map(k=>`<option ${r['種類']===k?'selected':''}>${k}</option>`).join('')}
+        </select>
+      </div>
+      <div style="grid-column:span 2"><div class="field-label">内容</div><input class="form-input" id="emMntContent" value="${escapeHtml(r['内容']||'')}"></div>
+      <div style="grid-column:span 2"><div class="field-label">備考</div><input class="form-input" id="emMntMemo" value="${escapeHtml(r['備考']||'')}"></div>
+    </div>
+  `;
+  document.getElementById('modal').classList.remove('hidden');
+}
+
+function saveEditMaint(original) {
+  const v = document.getElementById('emMntVehicle').value || '|';
+  const [vid, vreg] = v.split('|');
+  const updates = {
+    '車両ID': vid,
+    '登録番号': vreg,
+    '実施年月日': document.getElementById('emMntDate').value,
+    '種類': document.getElementById('emMntKind').value,
+    '内容': document.getElementById('emMntContent').value.trim(),
+    '備考': document.getElementById('emMntMemo').value.trim()
+  };
+  Object.assign(original, updates);
+  if (typeof renderMaintenance === 'function') renderMaintenance();
+  gasCall('findAndUpdateRow', ['整備記録', { '整備記録ID': original['整備記録ID'] }, updates], () => showToast('整備記録を更新しました'));
+  return true;
+}
+
+function deleteMaintRecord(idx) {
+  const r = (DATA['整備記録']||[])[idx];
+  if (!r) return;
+  if (!confirm(`この整備記録を削除しますか?\n${r['実施年月日']||''} / ${r['種類']||''} / ${r['内容']||''}`)) return;
+  DATA['整備記録'].splice(idx, 1);
+  if (typeof renderMaintenance === 'function') renderMaintenance();
+  gasCall('findAndDeleteRow', ['整備記録', { '整備記録ID': r['整備記録ID'] }], () => showToast('整備記録を削除しました'));
+}
+
+
+/* ============================================================
+ * 編集: 運転者
+ * ============================================================ */
+function openEditDriverModal(driverId) {
+  if (!driverId) { alert('運転者が選択されていません'); return; }
+  const d = (DATA['運転者マスタ']||[]).find(x => x['運転者ID'] === driverId);
+  if (!d) { alert('運転者が見つかりません'); return; }
+  currentSaveHandler = function() { return saveEditDriver(driverId); };
+  modalContext = driverId;
+  modalDraft = [];
+  document.getElementById('modalTitle').textContent = `運転者の編集: ${d['氏名']} (${driverId})`;
+  document.getElementById('modalBody').innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div><div class="field-label">運転者ID</div><input class="form-input" id="edDrvId" value="${escapeHtml(d['運転者ID']||'')}" readonly style="background:#F3F4F6"></div>
+      <div><div class="field-label">氏名 <span style="color:var(--danger)">*</span></div><input class="form-input" id="edDrvName" value="${escapeHtml(d['氏名']||'')}"></div>
+      <div><div class="field-label">ふりがな</div><input class="form-input" id="edDrvKana" value="${escapeHtml(d['ふりがな']||'')}"></div>
+      <div><div class="field-label">生年月日</div><input class="form-input" type="date" id="edDrvBirth" value="${escapeHtml(d['生年月日']||'')}"></div>
+      <div><div class="field-label">雇入年月日</div><input class="form-input" type="date" id="edDrvHire" value="${escapeHtml(d['雇入年月日']||'')}"></div>
+      <div><div class="field-label">運転者選任年月日</div><input class="form-input" type="date" id="edDrvAssign" value="${escapeHtml(d['運転者選任年月日']||'')}"></div>
+      <div style="grid-column:span 2"><div class="field-label">住所</div><input class="form-input" id="edDrvAddr" value="${escapeHtml(d['住所']||'')}"></div>
+      <div><div class="field-label">個人携帯</div><input class="form-input" id="edDrvPhone" value="${escapeHtml(d['個人携帯']||'')}"></div>
+      <div><div class="field-label">貸与携帯</div><input class="form-input" id="edDrvPhone2" value="${escapeHtml(d['貸与携帯']||'')}"></div>
+      <div><div class="field-label">メール</div><input class="form-input" id="edDrvMail" value="${escapeHtml(d['メール']||'')}"></div>
+      <div><div class="field-label">緊急連絡先</div><input class="form-input" id="edDrvEmg" value="${escapeHtml(d['緊急連絡先']||'')}"></div>
+      <div><div class="field-label">ETCカード</div><input class="form-input" id="edDrvEtc" value="${escapeHtml(d['ETCカード']||'')}"></div>
+      <div><div class="field-label">ガソリンカード</div><input class="form-input" id="edDrvGas" value="${escapeHtml(d['ガソリンカード']||'')}"></div>
+      <div><div class="field-label">通勤手段</div><input class="form-input" id="edDrvCommute" value="${escapeHtml(d['通勤手段']||'')}"></div>
+      <div><div class="field-label">通勤時間</div><input class="form-input" id="edDrvCommuteTime" value="${escapeHtml(d['通勤時間']||'')}"></div>
+    </div>
+    <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border-light)">
+      <div class="field-label">役割(複数可)</div>
+      <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:13px">
+        <label><input type="checkbox" id="edDrvJoinin" ${d['常時選任運転者']?'checked':''}> 常時選任運転者</label>
+        <label><input type="checkbox" id="edDrvUnkan" ${d['運行管理者']?'checked':''}> 運行管理者</label>
+        <label><input type="checkbox" id="edDrvUnkanHojo" ${d['運行管理補助者']?'checked':''}> 運行管理補助者</label>
+        <label><input type="checkbox" id="edDrvSeibi" ${d['整備管理者']?'checked':''}> 整備管理者</label>
+        <label><input type="checkbox" id="edDrvSeibiHojo" ${d['整備管理補助者']?'checked':''}> 整備管理補助者</label>
+      </div>
+    </div>
+  `;
+  document.getElementById('modal').classList.remove('hidden');
+}
+
+function saveEditDriver(driverId) {
+  const name = document.getElementById('edDrvName').value.trim();
+  if (!name) { alert('氏名は必須です'); return false; }
+  const updates = {
+    '氏名': name,
+    'ふりがな': document.getElementById('edDrvKana').value.trim(),
+    '生年月日': document.getElementById('edDrvBirth').value,
+    '雇入年月日': document.getElementById('edDrvHire').value,
+    '運転者選任年月日': document.getElementById('edDrvAssign').value,
+    '住所': document.getElementById('edDrvAddr').value.trim(),
+    '個人携帯': document.getElementById('edDrvPhone').value.trim(),
+    '貸与携帯': document.getElementById('edDrvPhone2').value.trim(),
+    'メール': document.getElementById('edDrvMail').value.trim(),
+    '緊急連絡先': document.getElementById('edDrvEmg').value.trim(),
+    'ETCカード': document.getElementById('edDrvEtc').value.trim(),
+    'ガソリンカード': document.getElementById('edDrvGas').value.trim(),
+    '通勤手段': document.getElementById('edDrvCommute').value.trim(),
+    '通勤時間': document.getElementById('edDrvCommuteTime').value.trim(),
+    '常時選任運転者': document.getElementById('edDrvJoinin').checked,
+    '運行管理者': document.getElementById('edDrvUnkan').checked,
+    '運行管理補助者': document.getElementById('edDrvUnkanHojo').checked,
+    '整備管理者': document.getElementById('edDrvSeibi').checked,
+    '整備管理補助者': document.getElementById('edDrvSeibiHojo').checked
+  };
+  // ローカル反映
+  const d = (DATA['運転者マスタ']||[]).find(x => x['運転者ID'] === driverId);
+  if (d) Object.assign(d, updates);
+  refreshActiveDrivers();
+  renderDriverDetail(d);
+  // GAS保存
+  gasCall('updateRowById', ['運転者マスタ', '運転者ID', driverId, updates], () => showToast(`運転者 ${name} を更新しました`));
+  return true;
+}
+
+/* ============================================================
+ * 編集: 車両
+ * ============================================================ */
+/* 車両編集の項目定義 [ラベル, データ列名, 入力タイプ] */
+const VEHICLE_EDIT_FIELDS = [
+  ['登録番号', '登録番号', 'text'], ['呼称', '呼称', 'text'], ['車名(メーカー)', '車名', 'text'],
+  ['種別', '種別', 'text'], ['形状', '形状', 'text'], ['機能', '機能', 'text'],
+  ['車体番号', '車体番号', 'text'], ['型式', '型式', 'text'], ['外寸', '外寸', 'text'],
+  ['内寸', '内寸', 'text'], ['最大積載量', '最大積載量', 'text'], ['車両総重量', '車両総重量', 'text'],
+  ['自賠責保険番号', '自賠責保険番号', 'text'], ['任意保険番号', '任意保険番号', 'text'],
+  ['ETC車載器管理番号', 'ETC車載器管理番号', 'text'], ['Nox規制', 'Nox規制', 'text'],
+  ['初年度登録年月', '初年度登録年月', 'date'], ['車検証有効期限', '車検証有効期限', 'date'],
+  ['自賠責保険期限', '自賠責保険期限', 'date'], ['任意保険期限', '任意保険期限', 'date'],
+  ['増車年月日', '増車年月日', 'date'], ['減車年月日', '減車年月日', 'date']
+];
+function openEditVehicleModal(no) {
+  if (no === null || no === undefined || no === '') { alert('車両が選択されていません'); return; }
+  const v = findVehicle(no);
+  if (!v) { alert('車両が見つかりません'); return; }
+  currentSaveHandler = function() { return saveEditVehicle(no); };
+  modalContext = no;
+  modalDraft = [];
+  document.getElementById('modalTitle').textContent = '車両の編集: ' + (v['登録番号'] || v['呼称'] || ('No.' + no));
+  const rows = VEHICLE_EDIT_FIELDS.map(function(fdef) {
+    const label = fdef[0], key = fdef[1], type = fdef[2];
+    const raw = (v[key] == null || v[key] === '-') ? '' : String(v[key]);
+    const req = (key === '登録番号') ? ' <span style="color:var(--danger)">*</span>' : '';
+    return '<div><div class="field-label">' + label + req + '</div>' +
+      '<input class="form-input"' + (type === 'date' ? ' type="date"' : '') +
+      ' data-vk="' + escapeHtml(key) + '" value="' + escapeHtml(raw) + '"></div>';
+  }).join('');
+  document.getElementById('modalBody').innerHTML =
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">' + rows + '</div>';
+  document.getElementById('modal').classList.remove('hidden');
+}
+
+function saveEditVehicle(no) {
+  const regEl = document.querySelector('#modalBody [data-vk="登録番号"]');
+  const reg = regEl ? regEl.value.trim() : '';
+  if (!reg) { alert('登録番号は必須です'); return false; }
+  const updates = {};
+  document.querySelectorAll('#modalBody [data-vk]').forEach(function(el) {
+    updates[el.getAttribute('data-vk')] = el.value.trim();
+  });
+  const v = findVehicle(no);
+  if (v) Object.assign(v, updates);
+  if (typeof renderVehicleList === 'function') renderVehicleList();
+  if (v && typeof renderVehicleDetail === 'function') renderVehicleDetail(v);
+  // 更新キーは車両IDがあれば車両ID、無ければNO
+  const keyCol = (v && v['車両ID'] != null && v['車両ID'] !== '') ? '車両ID' : 'NO';
+  const keyVal = (v ? v[keyCol] : no);
+  gasCall('updateRowById', ['車両マスタ', keyCol, keyVal, updates], () => showToast('車両 ' + reg + ' を更新しました'));
+  return true;
+}
+
+/* ============================================================
+ * 履歴の汎用追加/編集/削除システム
+ * ============================================================ */
+const HISTORY_SCHEMAS = {
+  '免許履歴': {
+    parent: 'driver',
+    fields: [
+      { col: '免許証番号', type: 'text' },
+      { col: '免許交付年月日', type: 'date', required: true },
+      { col: '免許種類', type: 'text', required: true, placeholder: '例: 中型一種' },
+      { col: '有効期間', type: 'date' },
+      { col: '免許条件', type: 'text' },
+      { col: '備考', type: 'text' }
+    ]
+  },
+  '事故歴': {
+    parent: 'driver',
+    fields: [
+      { col: '発生年月日', type: 'date', required: true },
+      { col: '車両番号', type: 'text' },
+      { col: '事故記録No', type: 'text' },
+      { col: '事故種類・概要', type: 'text' },
+      { col: '備考', type: 'text' }
+    ]
+  },
+  '違反歴': {
+    parent: 'driver',
+    fields: [
+      { col: '発生年月日', type: 'date', required: true },
+      { col: '概要', type: 'text', required: true },
+      { col: '備考', type: 'text' }
+    ]
+  },
+  '特別指導歴': {
+    parent: 'driver',
+    fields: [
+      { col: '指導年月日', type: 'date', required: true },
+      { col: '種類', type: 'text', placeholder: '例: 初任運転者' },
+      { col: '内容', type: 'text' },
+      { col: '備考', type: 'text' }
+    ]
+  },
+  '適性診断歴': {
+    parent: 'driver',
+    fields: [
+      { col: '診断年月日', type: 'date', required: true },
+      { col: '種類', type: 'text', placeholder: '例: 初任 / 適齢' },
+      { col: '実施機関', type: 'text' },
+      { col: '内容・所見', type: 'text' },
+      { col: '備考', type: 'text' }
+    ]
+  },
+  '健康診断歴': {
+    parent: 'driver',
+    fields: [
+      { col: '実施年月日', type: 'date', required: true },
+      { col: '種類', type: 'select', options: ['一般健診','深夜健診','人間ドック','特殊健診','その他'] },
+      { col: '実施機関', type: 'text' },
+      { col: '結果概要', type: 'text' },
+      { col: '備考', type: 'text' }
+    ]
+  },
+  '異動履歴': {
+    parent: 'driver',
+    fields: [
+      { col: '配属年月日', type: 'date', required: true },
+      { col: '配属事業所', type: 'text', required: true },
+      { col: '職務・業務内容', type: 'text' }
+    ]
+  },
+  '講習・資格歴': {
+    parent: 'driver',
+    fields: [
+      { col: '取得・実施年月日', type: 'date', required: true },
+      { col: '区分', type: 'text', placeholder: '例: 危険物乙四' },
+      { col: '実施機関', type: 'text' },
+      { col: '内容・所見', type: 'text' },
+      { col: '備考', type: 'text' }
+    ]
+  },
+  '保険加入': {
+    parent: 'driver',
+    fields: [
+      { col: '種類', type: 'text', required: true, placeholder: '例: 健康保険' },
+      { col: '加入年月日', type: 'date' },
+      { col: '備考', type: 'text' }
+    ]
+  }
+};
+
+function inputFor(field, value, idx) {
+  const v = value == null ? '' : String(value);
+  const id = 'hf_' + idx;
+  if (field.type === 'date') {
+    return `<input class="form-input" type="date" id="${id}" data-col="${escapeHtml(field.col)}" value="${escapeHtml(v)}">`;
+  }
+  if (field.type === 'select') {
+    return `<select class="form-select" id="${id}" data-col="${escapeHtml(field.col)}">` +
+      field.options.map(o => `<option ${o===v?'selected':''}>${escapeHtml(o)}</option>`).join('') +
+      '</select>';
+  }
+  return `<input class="form-input" type="text" id="${id}" data-col="${escapeHtml(field.col)}" value="${escapeHtml(v)}" ${field.placeholder?`placeholder="${escapeHtml(field.placeholder)}"`:''}>`;
+}
+
+function openHistoryModal(sheetName, mode, driverId, existing) {
+  const schema = HISTORY_SCHEMAS[sheetName];
+  if (!schema) return alert('未対応シート: ' + sheetName);
+  const driver = (DATA['運転者マスタ']||[]).find(d => d['運転者ID'] === driverId);
+  const title = (mode === 'add' ? '新規追加' : '編集') + ': ' + sheetName + ' (' + (driver?driver['氏名']:driverId) + ')';
+  currentSaveHandler = function() { return saveHistoryRecord(sheetName, mode, driverId, existing); };
+  modalContext = sheetName;
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalBody').innerHTML =
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">' +
+    schema.fields.map((f, i) => `<div${f.col.length>8?' style="grid-column:span 2"':''}>
+      <div class="field-label">${escapeHtml(f.col)}${f.required?' <span style="color:var(--danger)">*</span>':''}</div>
+      ${inputFor(f, existing && existing[f.col], i)}
+    </div>`).join('') +
+    '</div>';
+  document.getElementById('modal').classList.remove('hidden');
+}
+
+function saveHistoryRecord(sheetName, mode, driverId, existing) {
+  const schema = HISTORY_SCHEMAS[sheetName];
+  const driver = (DATA['運転者マスタ']||[]).find(d => d['運転者ID'] === driverId);
+  const record = { '運転者ID': driverId, '氏名': driver ? driver['氏名'] : '' };
+  for (let i = 0; i < schema.fields.length; i++) {
+    const f = schema.fields[i];
+    const id = 'hf_' + i;
+    const el = document.getElementById(id);
+    if (!el) continue;
+    const val = el.value.trim();
+    if (f.required && !val) { alert(f.col + ' は必須です'); return false; }
+    record[f.col] = val;
+  }
+  // ローカル反映
+  if (!DATA[sheetName]) DATA[sheetName] = [];
+  if (mode === 'add') {
+    DATA[sheetName].push(record);
+    gasCall('appendRow', [sheetName, record], () => showToast(`${sheetName}に追加しました`));
+  } else {
+    // 既存レコードを更新
+    const idx = DATA[sheetName].indexOf(existing);
+    if (idx >= 0) DATA[sheetName][idx] = record;
+    gasCall('findAndUpdateRow', [sheetName, existing, record], () => showToast(`${sheetName}を更新しました`));
+  }
+  // 詳細画面を再描画
+  renderDriverDetail(driver);
+  return true;
+}
+
+function deleteHistoryRecord(sheetName, existing) {
+  const driverId = existing['運転者ID'];
+  const driver = (DATA['運転者マスタ']||[]).find(d => d['運転者ID'] === driverId);
+  if (!confirm(`この${sheetName}の記録を削除しますか?\n\n` +
+    Object.entries(existing).filter(([k,v])=>v && k!=='氏名' && k!=='運転者ID').map(([k,v])=>`${k}: ${v}`).join('\n'))) return;
+  const idx = (DATA[sheetName]||[]).indexOf(existing);
+  if (idx >= 0) DATA[sheetName].splice(idx, 1);
+  gasCall('findAndDeleteRow', [sheetName, existing], () => showToast(`${sheetName}から削除しました`));
+  renderDriverDetail(driver);
+}
+
+/* 履歴テーブル(編集/削除ボタン付き) */
+function actionTable(sheetName, headers, items, driverId, valueMapper) {
+  const headHtml = headers.map(h=>`<th>${h}</th>`).join('') + '<th style="width:120px">操作</th>';
+  const bodyHtml = items.map(x => {
+    const cells = valueMapper(x).map(c=>`<td>${c}</td>`).join('');
+    // existingの参照をDOM経由で渡せないのでindexで管理
+    const idx = (DATA[sheetName]||[]).indexOf(x);
+    return `<tr>${cells}<td>
+      <button class="btn-text btn-sm" style="padding:2px 6px" onclick="openHistoryModal('${sheetName}','edit','${driverId}',DATA['${sheetName}'][${idx}])">編集</button>
+      <button class="btn-text btn-sm" style="padding:2px 6px;color:var(--danger)" onclick="deleteHistoryRecord('${sheetName}',DATA['${sheetName}'][${idx}])">削除</button>
+    </td></tr>`;
+  }).join('');
+  return `<div class="tbl-wrap"><table><thead><tr>${headHtml}</tr></thead><tbody>${bodyHtml}</tbody></table></div>`;
+}
+
+function addBtn(sheetName, driverId) {
+  return `<button class="btn btn-sm" style="margin-bottom:8px;padding:4px 10px" onclick="openHistoryModal('${sheetName}','add','${driverId}',null)">+ ${sheetName}を追加</button>`;
+}
+
+
+
+/* ============================================================
+ * PDF出力呼び出し
+ * ============================================================ */
+function exportTenkoPdfCall() {
+  const date = tenkoSelDate || new Date().toISOString().slice(0,10);
+  showToast('点呼記録簿を作成中...');
+  gasCall('exportTenkoPdf', [date], (r) => {
+    if (r && r.url) window.open(r.url, '_blank');
+    else showToast('点呼記録簿を作成しました');
+  });
+}
+
+function exportScheduleSheetCall() {
+  // calCurYear / calCurMonth(0始まり) から 'YYYY-MM' を作る
+  const ym = calCurYear + '-' + String(calCurMonth + 1).padStart(2, '0');
+  showToast('月間予定を作成中...');
+  gasCall('exportScheduleSheet', [ym], (r) => {
+    if (r && r.url) window.open(r.url, '_blank');
+    else showToast('月間予定を作成しました');
+  });
+}
+
+function exportDriverDocCall(driverId) {
+  if (!driverId) { alert('運転者が選択されていません'); return; }
+  const sel = document.getElementById('pdfPeriod');
+  const period = sel ? sel.value : '5';
+  showToast('台帳ドキュメントを作成中...');
+  gasCall('exportDriverDoc', [driverId, period], (r) => {
+    if (r && r.url) window.open(r.url, '_blank');
+    else showToast('運転者台帳ドキュメント作成完了');
+  });
+}
+
+function exportVehicleDocCall(no) {
+  if (!no && no !== 0) { alert('車両が選択されていません'); return; }
+  showToast('車両台帳ドキュメントを作成中...');
+  gasCall('exportVehicleDoc', [no], (r) => {
+    if (r && r.url) window.open(r.url, '_blank');
+    else showToast('車両台帳ドキュメント作成完了');
+  });
+}
+
+function exportMaintenanceSheetCall() {
+  const sel = document.getElementById('maintYearSelect');
+  const filter = sel ? sel.value : 'recent1y';
+  showToast('スプレッドシートを作成中...');
+  gasCall('exportMaintenanceSheet', [filter], (r) => {
+    if (r && r.url) window.open(r.url, '_blank');
+    else showToast('整備記録を出力しました');
+  });
+}
+
+/* 時刻 input の隣に置いた「現在」ボタンから現在時刻をセット */
+function setNowTime(btn) {
+  const input = btn.previousElementSibling;
+  if (!input || input.type !== 'time') return;
+  const now = new Date();
+  input.value = String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
+  input.dispatchEvent(new Event('change', {bubbles:true}));
+}
+
+let modalContext = null;
+let modalDraft = []; // 編集中のエントリ配列(クローン)
+
+/* シートのスケジュールデータを日付ごとに scheduleMap へ読み込む(起動時) */
+function hydrateScheduleMap() {
+  Object.keys(scheduleMap).forEach(k => delete scheduleMap[k]);
+  (DATA['スケジュール'] || []).forEach(r => {
+    const d = String(r['日付'] || ''); if (!d) return;
+    (scheduleMap[d] = scheduleMap[d] || []).push({
+      種別: r['種別'] || '', 対象ID: r['対象ID'] || '', 対象名: r['対象名'] || '', 内容: r['内容'] || '', メモ: r['メモ'] || ''
+    });
+  });
+}
+
+/* 現在の modalDraft を scheduleMap に反映し、即GAS保存＋カレンダー再描画 */
+function commitScheduleDraft() {
+  if (!modalContext) return;
+  if (modalDraft.length === 0) delete scheduleMap[modalContext];
+  else scheduleMap[modalContext] = modalDraft.slice();
+  renderSchedule();
+  gasCall('saveScheduleDay', [{ '日付': modalContext, 'エントリ': (scheduleMap[modalContext] || []) }], () => {});
+}
+
+function openScheduleModal(dateStr) {
+  currentSaveHandler = null;
+  modalContext = dateStr;
+  modalDraft = (scheduleMap[dateStr] || []).map(e => Object.assign({}, e));
+  document.getElementById('modalTitle').textContent = `${dateStr.replace(/-/g,'/')} のスケジュール`;
+  // このモーダルは「追加」で即保存するため、フッターの保存ボタンは隠し、キャンセルは「閉じる」に
+  const sb = document.getElementById('modalSave'); if (sb) sb.style.display = 'none';
+  const cb = document.getElementById('modalCancel'); if (cb) cb.textContent = '閉じる';
+  renderScheduleModalBody();
+  document.getElementById('modal').classList.remove('hidden');
+}
+
+function renderScheduleModalBody() {
+  const drivers = ACTIVE_DRIVERS || [];
+  const vehicles = (DATA['車両マスタ'] || []).filter(v => !v['減車年月日'] || v['減車年月日'] === '-');
+
+  const entriesHtml = modalDraft.length === 0
+    ? `<div class="empty-state" style="margin-bottom:10px">この日にはまだ予定がありません</div>`
+    : modalDraft.map((e, i) => {
+        const t = SCH_TYPES[e.種別] || SCH_TYPES['メモ'];
+        const summary = [e.対象名, e.内容].filter(Boolean).join(' / ');
+        return `<div class="sch-entry-row">
+          <span class="sch-tag ${t.cls}">${t.tag}</span>
+          <div class="sch-entry-summary"><strong>${escapeHtml(e.種別)}</strong> ${escapeHtml(summary)}</div>
+          <span class="sch-del" onclick="removeScheduleEntry(${i})">削除</span>
+        </div>`;
+      }).join('');
+
+  const typeOpts = Object.keys(SCH_TYPES).map(k => `<option value="${k}">${k}</option>`).join('');
+  const driverOpts = drivers.map(d => `<option value="${d['運転者ID']}|${d['氏名']}">${d['氏名']}</option>`).join('');
+  const vehicleOpts = vehicles.map(v => `<option value="${v['車両ID']}|${v['登録番号']||v['呼称']||v['車両ID']}">${v['登録番号']||v['呼称']} (${v['車両ID']})</option>`).join('');
+
+  document.getElementById('modalBody').innerHTML = `
+    <div style="margin-bottom:14px">${entriesHtml}</div>
+    <div class="sch-add-form">
+      <div style="font-size:12px;font-weight:600;margin-bottom:8px">予定を追加</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px">
+        <select id="schType" onchange="updateScheduleAddForm()">${typeOpts}</select>
+        <select id="schTargetDriver">${driverOpts}</select>
+        <select id="schTargetVehicle" style="display:none">${vehicleOpts}</select>
+        <span id="schContentWrap"></span>
+        <button class="btn btn-sm" onclick="addScheduleEntry()">追加</button>
+      </div>
+    </div>
+    <p style="font-size:11px;color:var(--text-muted);margin-top:6px">「追加」を押すとすぐ保存されます</p>
+  `;
+  updateScheduleAddForm();
+}
+
+/* 種別ごとの「内容」選択肢(メモのみ自由入力) */
+const SCH_CONTENT_OPTIONS = {
+  '休み': ['公休', '有給休暇', '欠勤', 'その他'],
+  '整備予定': ['3カ月点検', '12カ月点検', 'スポット修理', 'その他'],
+  '修理予定': ['一般修理', '部品交換', 'タイヤ交換', 'オイル交換', 'その他'],
+  '研修・講習': ['特別指導', '適性診断', '安全運転教育', 'その他']
+};
+function updateScheduleAddForm() {
+  const type = document.getElementById('schType').value;
+  const kind = (SCH_TYPES[type] || {}).targetKind;
+  document.getElementById('schTargetDriver').style.display  = kind === 'driver'  ? '' : 'none';
+  document.getElementById('schTargetVehicle').style.display = kind === 'vehicle' ? '' : 'none';
+  const wrap = document.getElementById('schContentWrap');
+  if (!wrap) return;
+  if (type === 'メモ') {
+    wrap.innerHTML = '<input type="text" id="schContent" placeholder="例: 月末請求作業" style="min-width:180px">';
+  } else {
+    const list = SCH_CONTENT_OPTIONS[type] || [];
+    wrap.innerHTML = '<select id="schContent" style="min-width:160px">' +
+      list.map(function(o){ return '<option>' + escapeHtml(o) + '</option>'; }).join('') +
+      '</select>';
+  }
+}
+
+function addScheduleEntry() {
+  const type = document.getElementById('schType').value;
+  const kind = (SCH_TYPES[type] || {}).targetKind;
+  let targetId = '', targetName = '';
+  if (kind === 'driver') {
+    const v = document.getElementById('schTargetDriver').value || '|';
+    const [id, name] = v.split('|');
+    targetId = id; targetName = name;
+  } else if (kind === 'vehicle') {
+    const v = document.getElementById('schTargetVehicle').value || '|';
+    const [id, name] = v.split('|');
+    targetId = id; targetName = name;
+  }
+  const content = document.getElementById('schContent').value.trim();
+  modalDraft.push({ 種別: type, 対象ID: targetId, 対象名: targetName, 内容: content, メモ: '' });
+  commitScheduleDraft();
+  renderScheduleModalBody();
+  showToast('予定を追加しました');
+}
+
+function removeScheduleEntry(i) {
+  modalDraft.splice(i, 1);
+  commitScheduleDraft();
+  renderScheduleModalBody();
+}
+
+let currentSaveHandler = null;
+function saveModal() {
+  if (typeof currentSaveHandler === 'function') {
+    const ok = currentSaveHandler();
+    if (ok !== false) closeModal();
+    return;
+  }
+  // スケジュール用デフォルト
+  if (!modalContext) return closeModal();
+  if (modalDraft.length === 0) delete scheduleMap[modalContext];
+  else scheduleMap[modalContext] = modalDraft.slice();
+  closeModal();
+  renderSchedule();
+  // GAS保存(同じ日付のエントリを上書き)
+  gasCall('saveScheduleDay', [{
+    '日付': modalContext,
+    'エントリ': (scheduleMap[modalContext] || [])
+  }], () => showToast('スケジュールを更新しました'));
+}
+function closeModal() {
+  document.getElementById('modal').classList.add('hidden');
+  modalContext = null;
+  modalDraft = [];
+  currentSaveHandler = null;
+  // フッターを既定(保存表示・キャンセル)に戻す
+  const sb = document.getElementById('modalSave'); if (sb) sb.style.display = '';
+  const cb = document.getElementById('modalCancel'); if (cb) cb.textContent = 'キャンセル';
+}
+
+/* Radio chip toggle */
+document.addEventListener('click', (e) => {
+  if (e.target.classList.contains('radio-chip')) {
+    e.target.parentElement.querySelectorAll('.radio-chip').forEach(r => r.classList.remove('selected'));
+    e.target.classList.add('selected');
+  }
+});
+document.getElementById('driverSearch').addEventListener('input', e => renderDriverList(e.target.value));
+
+let toastT;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastT);
+  toastT = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+/* GAS Web App でデプロイされている場合は google.script.run でデータ取得、
+   それ以外（ローカルファイルで開いた場合）は空データで描画 */
+function bootstrap() {
+  // 全描画関数
+  function renderAll() {
+    hydrateScheduleMap();
+    applyOrgName();
+    if (typeof renderSettings === 'function') renderSettings();
+    renderAlerts();
+    renderDriverList();
+    renderSchedule();
+    if (typeof renderVehicleList === 'function') renderVehicleList();
+    if (typeof renderTenko === 'function') renderTenko();
+    if (typeof renderMaintenance === 'function') renderMaintenance();
+    updateHomeStats();
+  }
+  // GAS環境チェック
+  if (typeof google !== 'undefined' && google.script && google.script.run) {
+    google.script.run
+      .withSuccessHandler(function(d) { DATA = d || {}; window.ACTIVE_DRIVERS = (DATA['運転者マスタ']||[]).filter(x => !x['運転者でなくなった年月日']); ACTIVE_DRIVERS = window.ACTIVE_DRIVERS; renderAll(); })
+      .withFailureHandler(function(e) { console.error(e); alert('データ読み込みに失敗: ' + e.message); })
+      .getAllData();
+  } else if (typeof DEMO_DATA !== 'undefined') {
+    DATA = DEMO_DATA;
+    window.ACTIVE_DRIVERS = (DATA['運転者マスタ']||[]).filter(x => !x['運転者でなくなった年月日']);
+    ACTIVE_DRIVERS = window.ACTIVE_DRIVERS;
+    renderAll();
+  } else {
+    // フォールバック：埋め込みデータがあれば使う、なければ空
+    renderAll();
+  }
+}
+bootstrap();
+
+
+/* 車両台帳 */
+function parseReiwa(s) {
+  if (!s) return null;
+  if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s;
+  const m = String(s).match(/令和(\d+)\s*(\d+)\s*月\s*(\d+)\s*日/);
+  if (m) {
+    const y = 2018 + parseInt(m[1]);
+    return `${y}-${String(m[2]).padStart(2,'0')}-${String(m[3]).padStart(2,'0')}`;
+  }
+  return s;
+}
+
+function vehicleExpiryBadge(d) {
+  if (!d) return '<span class="field-value empty">—</span>';
+  const iso = parseReiwa(d);
+  if (!/^\d{4}-\d{2}-\d{2}/.test(iso)) return `<span class="field-value">${d}</span>`;
+  const diff = Math.floor((new Date(iso) - TODAY) / 86400000);
+  if (diff < 0) return `<span class="badge danger">${iso} 期限切れ</span>`;
+  if (diff < 90) return `<span class="badge warn">${iso}（あと${diff}日）</span>`;
+  return `<span class="field-value">${iso}</span>`;
+}
+
+function renderVehicleList(filter='') {
+  const list = (DATA['車両マスタ']||[]).filter(v =>
+    !filter || (v['呼称']||'').includes(filter) || (v['登録番号']||'').includes(filter)
+  );
+  document.getElementById('vehicleItems').innerHTML = list.map((v,i) => `
+    <div class="driver-item ${i===0?'active':''}" onclick="selectVehicle('${vehicleKey(v)}',this)">
+      <div>
+        <div class="driver-item-name">${v['登録番号']||'—'}</div>
+        <div class="driver-item-sub">${v['呼称']||''}</div>
+      </div>
+      <div class="driver-item-status ${v['減車年月日']&&v['減車年月日']!=='-'?'retired':''}">${v['減車年月日']&&v['減車年月日']!=='-'?'廃':'稼'}</div>
+    </div>`).join('');
+  if (list.length > 0) selectVehicle(vehicleKey(list[0]));
+}
+
+/* 車両の安定キー: 車両IDがあればそれ、無ければNO */
+function vehicleKey(v) { return (v['車両ID'] != null && v['車両ID'] !== '') ? v['車両ID'] : v['NO']; }
+function findVehicle(id) { return (DATA['車両マスタ']||[]).find(x => String(x['車両ID']) === String(id) || String(x['NO']) === String(id)); }
+
+let currentVehicleTab = 'basic';
+function selectVehicle(id, el) {
+  const v = findVehicle(id);
+  if (!v) return;
+  currentVehicleNo = id;
+  document.querySelectorAll('#vehicleItems .driver-item').forEach(e => e.classList.remove('active'));
+  if (el) el.classList.add('active');
+  renderVehicleDetail(v);
+}
+
+function renderVehicleDetail(v) {
+  const f = (k) => v[k] && v[k] !== '-' ? `<div class="field-value">${v[k]}</div>` : `<div class="field-value empty">—</div>`;
+  document.getElementById('vehicleDetail').innerHTML = `
+    <div class="driver-header">
+      <div class="driver-header-info">
+        <div class="name">${v['登録番号']||''}</div>
+        <div class="furigana">${v['呼称']||''}${v['車両ID']?('・'+v['車両ID']):(v['NO']!=null?('・No.'+v['NO']):'')}</div>
+        <div class="role-badges">
+          <span class="badge">${v['形状']||''}</span>
+          ${v['機能']&&v['機能']!=='-'?`<span class="badge">${v['機能']}</span>`:''}
+          <span class="badge">${v['車名']||''}</span>
+          <span class="badge ${v['Nox規制']==='適合'?'success':'warn'}">Nox: ${v['Nox規制']||''}</span>
+          ${v['減車年月日']&&v['減車年月日']!=='-'?'<span class="badge danger">廃車・減車済</span>':''}
+        </div>
+      </div>
+      <div style="display:flex;gap:6px">
+        <button class="btn btn-secondary btn-sm" onclick="openEditVehicleModal(currentVehicleNo)">編集</button>
+        <button class="btn btn-sm" onclick="exportVehicleDocCall(currentVehicleNo)">台帳作成</button>
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:14px">
+      <div class="card-title">期限管理</div>
+      <div class="field-grid">
+        <div><div class="field-label">車検証有効期限</div>${vehicleExpiryBadge(v['車検証有効期限'])}</div>
+        <div><div class="field-label">自賠責保険期限</div>${vehicleExpiryBadge(v['自賠責保険期限'])}</div>
+        <div><div class="field-label">任意保険期限</div>${vehicleExpiryBadge(v['任意保険期限'])}</div>
+        <div><div class="field-label">初年度登録年月</div>${f('初年度登録年月')}</div>
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:14px">
+      <div class="card-title">車両情報</div>
+      <div class="field-grid">
+        <div><div class="field-label">呼称</div>${f('呼称')}</div>
+        <div><div class="field-label">登録番号</div>${f('登録番号')}</div>
+        <div><div class="field-label">車名</div>${f('車名')}</div>
+        <div><div class="field-label">種別</div>${f('種別')}</div>
+        <div><div class="field-label">形状</div>${f('形状')}</div>
+        <div><div class="field-label">機能</div>${f('機能')}</div>
+        <div><div class="field-label">車体番号</div>${f('車体番号')}</div>
+        <div><div class="field-label">型式</div>${f('型式')}</div>
+        <div><div class="field-label">外寸 (cm)</div>${f('外寸')}</div>
+        <div><div class="field-label">内寸 (cm)</div>${f('内寸')}</div>
+        <div><div class="field-label">最大積載量</div>${f('最大積載量')}</div>
+        <div><div class="field-label">車両総重量</div>${f('車両総重量')}</div>
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:14px">
+      <div class="card-title">保険・ETC</div>
+      <div class="field-grid">
+        <div><div class="field-label">自賠責保険番号</div>${f('自賠責保険番号')}</div>
+        <div><div class="field-label">任意保険番号</div>${f('任意保険番号')}</div>
+        <div><div class="field-label">ETC車載器管理番号</div>${f('ETC車載器管理番号')}</div>
+        <div><div class="field-label">Nox規制</div>${f('Nox規制')}</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">増減車</div>
+      <div class="field-grid">
+        <div><div class="field-label">増車年月日</div>${f('増車年月日')}</div>
+        <div><div class="field-label">減車年月日</div>${v['減車年月日']==='-'?'<div class="field-value empty">—（稼働中）</div>':f('減車年月日')}</div>
+      </div>
+    </div>`;
+}
+
+document.getElementById('vehicleSearch').addEventListener('input', e => renderVehicleList(e.target.value));
+renderVehicleList();
+
+
+function nowHHMM() {
+  const n = new Date();
+  return String(n.getHours()).padStart(2,'0') + ':' + String(n.getMinutes()).padStart(2,'0');
+}
+function tenkoRec(date, driverId) {
+  return (DATA['点呼記録']||[]).find(r => String(r['日付'])===String(date) && String(r['運転者ID'])===String(driverId)) || null;
+}
+function tenkoStatusOf(rec) {
+  if (!rec || !rec['乗務前時刻']) return { key:'pending', label:'未点呼', cls:'danger' };
+  if (!rec['乗務後時刻']) return { key:'driving', label:'乗務中', cls:'warn' };
+  return { key:'done', label:'完了', cls:'success' };
+}
+function upsertTenkoLocal(payload) {
+  if (!DATA['点呼記録']) DATA['点呼記録'] = [];
+  let rec = DATA['点呼記録'].find(r => String(r['日付'])===String(payload['日付']) && String(r['運転者ID'])===String(payload['運転者ID']));
+  if (!rec) { rec = {}; DATA['点呼記録'].push(rec); }
+  Object.assign(rec, payload);
+  return rec;
+}
+function changeTenkoMonth(diff) {
+  let m = tenkoCalMonth + diff, y = tenkoCalYear;
+  while (m < 0) { m += 12; y--; }
+  while (m > 11) { m -= 12; y++; }
+  tenkoCalYear = y; tenkoCalMonth = m;
+  renderTenko();
+}
+function selectTenkoDate(date) { tenkoSelDate = date; tenkoSelDriver = null; renderTenko(); }
+function selectTenkoDriver(id) { tenkoSelDriver = id; renderTenkoDriverList(); renderTenkoForm(); }
+
+function renderTenko() {
+  const t = new Date();
+  const todayStr = t.getFullYear() + '-' + String(t.getMonth()+1).padStart(2,'0') + '-' + String(t.getDate()).padStart(2,'0');
+  if (!tenkoSelDate) tenkoSelDate = todayStr;
+  const grid = document.getElementById('tenkoCalGrid');
+  const lbl = document.getElementById('tenkoCalLabel');
+  if (lbl) lbl.textContent = tenkoCalYear + '年 ' + (tenkoCalMonth+1) + '月';
+  if (grid) {
+    const firstDow = new Date(tenkoCalYear, tenkoCalMonth, 1).getDay();
+    const days = new Date(tenkoCalYear, tenkoCalMonth+1, 0).getDate();
+    const cells = [];
+    for (let i=0;i<firstDow;i++) cells.push('<div class="cal-cell empty"></div>');
+    for (let d=1; d<=days; d++) {
+      const ds = tenkoCalYear + '-' + String(tenkoCalMonth+1).padStart(2,'0') + '-' + String(d).padStart(2,'0');
+      const dow = (firstDow + d - 1) % 7;
+      const recs = (DATA['点呼記録']||[]).filter(r => String(r['日付'])===ds);
+      let mark = '';
+      if (recs.length) {
+        mark = recs.every(r => r['乗務後時刻'])
+          ? '<span style="color:#10B981;font-size:12px">●</span>'
+          : '<span style="color:#F59E0B;font-size:12px">◐</span>';
+      }
+      const cls = ['cal-cell']; if (ds===todayStr) cls.push('today'); if (ds===tenkoSelDate) cls.push('holiday');
+      const dayCls = ['day-num']; if (dow===0) dayCls.push('sun'); if (dow===6) dayCls.push('sat');
+      cells.push('<div class="'+cls.join(' ')+'" onclick="selectTenkoDate(\''+ds+'\')"><div class="'+dayCls.join(' ')+'">'+d+'</div><div style="text-align:center">'+mark+'</div></div>');
+    }
+    grid.innerHTML = cells.join('');
+  }
+  const dl = document.getElementById('tenkoSelDateLabel');
+  if (dl) dl.textContent = tenkoSelDate ? tenkoSelDate.replace(/-/g,'/') : '—';
+  // 共通指示の表示
+  const ct = document.getElementById('tenkoCommonText');
+  if (ct) { const c = getTenkoCommon(tenkoSelDate); ct.textContent = c || '—'; }
+  // 出力期間の既定(未入力なら当月)
+  const ef = document.getElementById('tenkoExpFrom'), et = document.getElementById('tenkoExpTo');
+  if (ef && !ef.value) ef.value = tenkoCalYear + '-' + String(tenkoCalMonth+1).padStart(2,'0') + '-01';
+  if (et && !et.value) et.value = todayStr;
+  renderTenkoDriverList();
+  renderTenkoForm();
+}
+function getTenkoCommon(date) {
+  if (tenkoCommonMap[date] !== undefined) return tenkoCommonMap[date];
+  const r = (DATA['点呼記録']||[]).find(x => String(x['日付'])===String(date) && x['共通指示事項']);
+  return r ? r['共通指示事項'] : '';
+}
+
+function renderTenkoDriverList() {
+  const box = document.getElementById('tenkoDriverList');
+  if (!box) return;
+  const active = window.ACTIVE_DRIVERS || [];
+  if ((!tenkoSelDriver || !active.find(d=>d['運転者ID']===tenkoSelDriver)) && active.length) tenkoSelDriver = active[0]['運転者ID'];
+  box.innerHTML = active.map(d => {
+    const st = tenkoStatusOf(tenkoRec(tenkoSelDate, d['運転者ID']));
+    const act = (d['運転者ID']===tenkoSelDriver) ? ' active' : '';
+    return '<div class="driver-item'+act+'" onclick="selectTenkoDriver(\''+d['運転者ID']+'\')">'
+      + '<div><div class="driver-item-name">'+escapeHtml(d['氏名'])+'</div></div>'
+      + '<span class="badge '+st.cls+'">'+st.label+'</span></div>';
+  }).join('') || '<div class="empty-state" style="padding:14px;font-size:12px">在籍運転者がいません</div>';
+}
+
+function tenkoOperatorOptions(excludeId, selected) {
+  const active = window.ACTIVE_DRIVERS || [];
+  let ops = active.filter(d => (d['運行管理者']||d['運行管理補助者']) && d['運転者ID']!==excludeId);
+  if (ops.length===0) ops = active.filter(d => d['運転者ID']!==excludeId);
+  return '<option value=""></option>' + ops.map(d => '<option'+(d['氏名']===selected?' selected':'')+'>'+escapeHtml(d['氏名'])+'</option>').join('');
+}
+function tenkoSelOpt(list, val) {
+  return list.map(o => '<option'+(o===val?' selected':'')+'>'+o+'</option>').join('');
+}
+
+function renderTenkoForm() {
+  const form = document.getElementById('tenkoForm');
+  if (!form) return;
+  const d = (DATA['運転者マスタ']||[]).find(x => x['運転者ID']===tenkoSelDriver);
+  if (!d) { form.innerHTML = '<div class="empty-state" style="padding:40px">運転者を選んでください</div>'; return; }
+  const did = d['運転者ID'];
+  const rec = tenkoRec(tenkoSelDate, did) || {};
+  const st = tenkoStatusOf(rec);
+  const vehicles = (DATA['車両マスタ']||[]).filter(v => !v['減車年月日'] || v['減車年月日']==='-');
+  const defVehId = d['担当車両'] || '';
+  const curVeh = rec['車両'] || '';
+  const vOpts = '<option value=""></option>' + vehicles.map(v => {
+    const lv = (v['登録番号']||v['呼称']||v['車両ID']||'');
+    const sel = curVeh ? (lv===curVeh) : (defVehId && String(v['車両ID'])===String(defVehId));
+    return '<option'+(sel?' selected':'')+'>'+escapeHtml(lv)+'</option>';
+  }).join('');
+  const defPreTime = (DATA['_設定']||{})['乗務前点呼の既定時刻'] || '07:30';
+  const preTime = rec['乗務前時刻'] || defPreTime;
+  const postTime = rec['乗務後時刻'] || '';
+  const ML=['対面','電話','その他'], DT=['使用','不使用'], AL=['なし','あり'], HL=['良好','要注意'], CK=['確認','—'];
+  const vio = (k) => (rec['違反_'+k]==='○') ? 'checked' : '';
+  // 既定執行者：設定の「既定の点呼執行者」。ただし対象運転者本人なら自己点呼不可のため空欄
+  const defExec0 = (DATA['_設定']||{})['既定の点呼執行者'] || '';
+  const defExec = (defExec0 && defExec0 !== d['氏名']) ? defExec0 : '';
+  const preExec = rec['乗務前執行者'] || defExec;
+  const postExec = rec['乗務後執行者'] || defExec;
+  form.innerHTML =
+    '<div class="driver-header"><div class="driver-header-info">'
+      + '<div class="name">'+escapeHtml(d['氏名'])+' <span class="badge '+st.cls+'" style="font-size:12px;vertical-align:middle">'+st.label+'</span></div>'
+      + '<div class="furigana">'+escapeHtml(tenkoSelDate ? tenkoSelDate.replace(/-/g,'/') : '')+' の点呼</div>'
+      + '</div></div>'
+    + '<div class="card" style="margin-bottom:14px">'
+      + '<div class="card-title" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><span>乗務前点呼</span>'
+        + '<span style="display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;background:#FEF3C7;border:1px solid #F59E0B;border-radius:6px;padding:5px 10px"><span style="color:#92400E">執行者</span><select class="form-select" id="tkPreExec" style="width:auto;min-width:130px;font-weight:600">'+tenkoOperatorOptions(did, preExec)+'</select></span></div>'
+      + '<div class="field-grid">'
+      + '<div><div class="field-label">車両</div><select class="form-select" id="tkPreVehicle">'+vOpts+'</select></div>'
+      + '<div><div class="field-label">時刻</div><div class="time-with-now"><input type="time" class="form-input" id="tkPreTime" value="'+preTime+'"><button type="button" class="btn-now" onclick="setNowTime(this)">現在</button></div></div>'
+      + '<div><div class="field-label">方法</div><select class="form-select" id="tkPreMethod">'+tenkoSelOpt(ML, rec['乗務前方法'])+'</select></div>'
+      + '<div><div class="field-label">アルコール検知器</div><select class="form-select" id="tkPreDetector">'+tenkoSelOpt(DT, rec['乗務前検知器'])+'</select></div>'
+      + '<div><div class="field-label">酒気帯び</div><select class="form-select" id="tkPreAlcohol">'+tenkoSelOpt(AL, rec['乗務前酒気帯び'])+'</select></div>'
+      + '<div><div class="field-label">健康状態</div><select class="form-select" id="tkPreHealth">'+tenkoSelOpt(HL, rec['乗務前疾病疲労'])+'</select></div>'
+      + '<div><div class="field-label">日常点検</div><select class="form-select" id="tkPreCheck">'+tenkoSelOpt(CK, rec['乗務前日常点検'])+'</select></div>'
+      + '</div>'
+      + '<div style="margin-top:10px;display:flex;gap:8px;align-items:center"><button class="btn btn-sm" style="background:var(--success)" onclick="confirmTenkoPre()">乗務前点呼を保存'+(rec['乗務前時刻']?'（更新）':'')+'</button>'
+      + (rec['乗務前時刻'] ? '<button class="btn btn-sm" style="background:var(--danger)" onclick="clearTenkoPre()">空にする</button>' : '')
+      + '</div></div>'
+    + '<div class="card">'
+      + '<div class="card-title" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><span>乗務後点呼</span>'
+        + '<span style="display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;background:#FEF3C7;border:1px solid #F59E0B;border-radius:6px;padding:5px 10px"><span style="color:#92400E">執行者</span><select class="form-select" id="tkPostExec" style="width:auto;min-width:130px;font-weight:600">'+tenkoOperatorOptions(did, postExec)+'</select></span></div>'
+      + '<div class="field-grid">'
+      + '<div><div class="field-label">時刻</div><div class="time-with-now"><input type="time" class="form-input" id="tkPostTime" value="'+postTime+'"><button type="button" class="btn-now" onclick="setNowTime(this)">現在</button></div></div>'
+      + '<div><div class="field-label">方法</div><select class="form-select" id="tkPostMethod">'+tenkoSelOpt(ML, rec['乗務後方法'])+'</select></div>'
+      + '<div><div class="field-label">アルコール検知器</div><select class="form-select" id="tkPostDetector">'+tenkoSelOpt(DT, rec['乗務後検知器'])+'</select></div>'
+      + '<div><div class="field-label">酒気帯び</div><select class="form-select" id="tkPostAlcohol">'+tenkoSelOpt(AL, rec['乗務後酒気帯び'])+'</select></div>'
+      + '<div><div class="field-label">健康状態</div><select class="form-select" id="tkPostHealth">'+tenkoSelOpt(HL, rec['乗務後健康'])+'</select></div>'
+      + '</div>'
+      + '<div style="margin-top:8px"><div class="field-label">自動車・道路・運行の状況</div><input type="text" class="form-input" id="tkPostStatus" value="'+escapeHtml(rec['乗務後運行状況']||'異常なし')+'"></div>'
+      + '<div style="margin-top:8px"><div class="field-label">交替運転者への通告</div><input type="text" class="form-input" id="tkPostRelay" value="'+escapeHtml(rec['乗務後交替通告']||'なし')+'"></div>'
+      + '<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border-light)"><div class="field-label">運行時間チェック（管理事項・違反時のみ）</div>'
+        + '<div style="display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:6px;font-size:12px">'
+          + '<label class="check-row"><input type="checkbox" id="tkV1" '+vio('連続運転4h超')+'><span>連続運転4h超</span></label>'
+          + '<label class="check-row"><input type="checkbox" id="tkV2" '+vio('2日平均9h超')+'><span>2日平均9h超</span></label>'
+          + '<label class="check-row"><input type="checkbox" id="tkV3" '+vio('休憩60分未満')+'><span>休憩60分未満</span></label>'
+          + '<label class="check-row"><input type="checkbox" id="tkV4" '+vio('運転4hごと30分未満')+'><span>運転4hごと休憩30分未満</span></label>'
+          + '<label class="check-row"><input type="checkbox" id="tkV5" '+vio('拘束16h超')+'><span>拘束16h超</span></label>'
+          + '<label class="check-row"><input type="checkbox" id="tkV6" '+vio('拘束15h超')+'><span>拘束15h超</span></label>'
+          + '<label class="check-row"><input type="checkbox" id="tkV7" '+vio('休息8h未満')+'><span>休息8h未満</span></label>'
+        + '</div>'
+        + '<div style="margin-top:6px"><input type="text" class="form-input" id="tkViolComment" placeholder="違反コメント" value="'+escapeHtml(rec['違反コメント']||'')+'"></div></div>'
+      + '<div style="margin-top:10px;display:flex;gap:8px;align-items:center"><button class="btn btn-sm" onclick="confirmTenkoPost()" '+(rec['乗務前時刻']?'':'disabled title="先に乗務前点呼を保存"')+'>乗務後点呼を保存'+(rec['乗務後時刻']?'（更新）':'')+'</button>'
+      + (rec['乗務後時刻'] ? '<button class="btn btn-sm" style="background:var(--danger)" onclick="clearTenkoPost()">空にする</button>' : '')
+      + '</div></div>';
+}
+
+function confirmTenkoPre() {
+  const d = (DATA['運転者マスタ']||[]).find(x => x['運転者ID']===tenkoSelDriver);
+  if (!d) return;
+  const val = id => { const e=document.getElementById(id); return e ? e.value : ''; };
+  if (!val('tkPreExec')) { alert('執行者を選んでください（運転者本人は不可）'); return; }
+  if (!val('tkPreMethod') || !val('tkPreAlcohol')) { alert('方法・酒気帯びを入力してください'); return; }
+  const time = val('tkPreTime') || nowHHMM();
+  const payload = {
+    'タイムスタンプ': new Date().toISOString(), '日付': tenkoSelDate,
+    '運転者ID': d['運転者ID'], '運転者氏名': d['氏名'], '車両': val('tkPreVehicle'),
+    '乗務前時刻': time, '乗務前方法': val('tkPreMethod'), '乗務前検知器': val('tkPreDetector'),
+    '乗務前酒気帯び': val('tkPreAlcohol'), '乗務前疾病疲労': val('tkPreHealth'),
+    '乗務前日常点検': val('tkPreCheck'), '共通指示事項': getTenkoCommon(tenkoSelDate), '乗務前執行者': val('tkPreExec'),
+    '状況': '乗務中'
+  };
+  upsertTenkoLocal(payload);
+  renderTenko(); updateHomeStats();
+  showToast('乗務前点呼を保存しました ' + time);
+  gasCall('saveTenkoEntry', [payload], ()=>{});
+}
+
+function confirmTenkoPost() {
+  const d = (DATA['運転者マスタ']||[]).find(x => x['運転者ID']===tenkoSelDriver);
+  if (!d) return;
+  const rec0 = tenkoRec(tenkoSelDate, d['運転者ID']);
+  if (!rec0 || !rec0['乗務前時刻']) { alert('先に乗務前点呼を保存してください'); return; }
+  const val = id => { const e=document.getElementById(id); return e ? e.value : ''; };
+  const chk = id => { const e=document.getElementById(id); return (e&&e.checked)?'○':''; };
+  if (!val('tkPostExec')) { alert('執行者を選んでください（運転者本人は不可）'); return; }
+  if (!val('tkPostMethod') || !val('tkPostAlcohol')) { alert('方法・酒気帯びを入力してください'); return; }
+  const time = val('tkPostTime') || nowHHMM();
+  const payload = {
+    '日付': tenkoSelDate, '運転者ID': d['運転者ID'], '運転者氏名': d['氏名'],
+    '乗務後時刻': time, '乗務後方法': val('tkPostMethod'), '乗務後検知器': val('tkPostDetector'),
+    '乗務後酒気帯び': val('tkPostAlcohol'), '乗務後健康': val('tkPostHealth'),
+    '乗務後運行状況': val('tkPostStatus'), '乗務後交替通告': val('tkPostRelay'), '乗務後執行者': val('tkPostExec'),
+    '違反_連続運転4h超': chk('tkV1'), '違反_2日平均9h超': chk('tkV2'), '違反_休憩60分未満': chk('tkV3'),
+    '違反_運転4hごと30分未満': chk('tkV4'), '違反_拘束16h超': chk('tkV5'), '違反_拘束15h超': chk('tkV6'),
+    '違反_休息8h未満': chk('tkV7'), '違反コメント': val('tkViolComment'), '共通指示事項': getTenkoCommon(tenkoSelDate), '状況': '完了'
+  };
+  upsertTenkoLocal(payload);
+  renderTenko(); updateHomeStats();
+  showToast('乗務後点呼を保存しました ' + time);
+  gasCall('saveTenkoEntry', [payload], ()=>{});
+}
+
+/* 乗務前点呼の記録を空にする(確認あり)。乗務後が済んでいても乗務前だけ消す。 */
+function clearTenkoPre() {
+  const d = (DATA['運転者マスタ']||[]).find(x => x['運転者ID']===tenkoSelDriver);
+  if (!d) return;
+  if (!confirm(d['氏名'] + ' さんの ' + (tenkoSelDate||'').replace(/-/g,'/') + ' の【乗務前点呼】を空にします。よろしいですか？')) return;
+  const payload = {
+    '日付': tenkoSelDate, '運転者ID': d['運転者ID'], '運転者氏名': d['氏名'],
+    '乗務前時刻': '', '乗務前方法': '', '乗務前検知器': '', '乗務前酒気帯び': '',
+    '乗務前疾病疲労': '', '乗務前日常点検': '', '乗務前執行者': '',
+    '状況': ''
+  };
+  upsertTenkoLocal(payload);
+  renderTenko(); updateHomeStats();
+  showToast('乗務前点呼を空にしました');
+  gasCall('saveTenkoEntry', [payload], ()=>{});
+}
+
+/* 乗務後点呼の記録を空にする(確認あり)。 */
+function clearTenkoPost() {
+  const d = (DATA['運転者マスタ']||[]).find(x => x['運転者ID']===tenkoSelDriver);
+  if (!d) return;
+  if (!confirm(d['氏名'] + ' さんの ' + (tenkoSelDate||'').replace(/-/g,'/') + ' の【乗務後点呼】を空にします。よろしいですか？')) return;
+  const payload = {
+    '日付': tenkoSelDate, '運転者ID': d['運転者ID'], '運転者氏名': d['氏名'],
+    '乗務後時刻': '', '乗務後方法': '', '乗務後検知器': '', '乗務後酒気帯び': '',
+    '乗務後健康': '', '乗務後運行状況': '', '乗務後交替通告': '', '乗務後執行者': '',
+    '違反_連続運転4h超': '', '違反_2日平均9h超': '', '違反_休憩60分未満': '', '違反_運転4hごと30分未満': '',
+    '違反_拘束16h超': '', '違反_拘束15h超': '', '違反_休息8h未満': '', '違反コメント': '',
+    '状況': '乗務中'
+  };
+  upsertTenkoLocal(payload);
+  renderTenko(); updateHomeStats();
+  showToast('乗務後点呼を空にしました');
+  gasCall('saveTenkoEntry', [payload], ()=>{});
+}
+
+/* 指示事項の標準例(出典: 全ト協/国交省「点呼の実施・記録について」6.指示事項例) */
+var INSTRUCTION_PRESETS = [
+  '法定速度遵守','車間距離の保持','追い越し注意','行違い注意','スリップ注意','路肩注意',
+  '優先交通権の確認','踏切注意','発進時の前後左右の確認','信号注意','カーブ・交差点注意',
+  '通行区分厳守','横断歩道注意','歩行者・自転車に注意','連続運転・無理な運行の禁止',
+  '運転中の携帯電話使用厳禁','シートベルトの着用','積載状況の確認と記録','確実な積み付け',
+  '無免許運転厳禁','積荷の確実な固縛固定','違法駐車禁止','飲酒・酒気帯び運転厳禁',
+  '脇見運転禁止','過積載運行禁止','居眠り運転防止','疲労・過労運転禁止','交通マナー遵守',
+  '交通ルール遵守','日常(運行前)点検の確行','老人と子供に注意','適時適切な休憩・休息',
+  '適時適切な報告の実施','危険予知の励行','事故予測の励行','問題意識の保持',
+  '「思いやり」「譲り合い」の励行','「だろう」運転禁止','「かもしれない」運転の励行',
+  '「ながら」運転の禁止','早めの方向指示器の合図','急ブレーキ・急発進の禁止',
+  '動物の飛び出しに注意','異常気象時(災害時等)の指示'
+];
+
+/* 指示事項(共通)ポップアップ: 自由記入 + 例から選択(複数可) */
+function openInstructionPicker() {
+  if (!tenkoSelDate) { alert('日付を選んでください'); return; }
+  currentSaveHandler = function() { return saveTenkoCommon(); };
+  modalContext = null;
+  modalDraft = [];
+  document.getElementById('modalTitle').textContent = tenkoSelDate.replace(/-/g,'/') + ' の指示事項（当日の全運転者に共通）';
+  var chips = INSTRUCTION_PRESETS.map(function(p, i) {
+    return '<button type="button" onclick="addInstrPreset(' + i + ')" '
+      + 'style="font-size:12px;padding:4px 9px;border:1px solid var(--border);border-radius:14px;'
+      + 'background:var(--bg);cursor:pointer;color:var(--text)">' + escapeHtml(p) + '</button>';
+  }).join('');
+  document.getElementById('modalBody').innerHTML =
+    '<div class="field-label">指示事項（自由記入・複数可）</div>'
+    + '<textarea class="form-input" id="tkCommonTa" rows="3" '
+    + 'style="width:100%;resize:vertical">' + escapeHtml(getTenkoCommon(tenkoSelDate)) + '</textarea>'
+    + '<div class="field-label" style="margin-top:10px">例から選ぶ（クリックで追加）</div>'
+    + '<div style="display:flex;flex-wrap:wrap;gap:6px;max-height:240px;overflow:auto;'
+    + 'padding:8px;border:1px solid var(--border-light);border-radius:6px">' + chips + '</div>';
+  document.getElementById('modal').classList.remove('hidden');
+}
+
+function addInstrPreset(i) {
+  var ta = document.getElementById('tkCommonTa');
+  if (!ta) return;
+  var p = INSTRUCTION_PRESETS[i];
+  var parts = ta.value.split(/[、,\n]/).map(function(s){ return s.trim(); }).filter(function(s){ return s; });
+  if (parts.indexOf(p) !== -1) return; // 重複追加しない
+  parts.push(p);
+  ta.value = parts.join('、');
+}
+
+function saveTenkoCommon() {
+  var ta = document.getElementById('tkCommonTa');
+  var v = ta ? ta.value.trim() : '';
+  var date = tenkoSelDate;
+  tenkoCommonMap[date] = v;
+  // 既存ローカル記録(当日分)へ反映
+  (DATA['点呼記録']||[]).forEach(function(r) {
+    if (String(r['日付']) === String(date)) r['共通指示事項'] = v;
+  });
+  renderTenko();
+  gasCall('saveTenkoCommonInstruction', [{ '日付': date, '共通指示事項': v }],
+    function() { showToast('指示事項を保存しました'); });
+  return true;
+}
+
+function exportTenkoSheetCall() {
+  var from = (document.getElementById('tenkoExpFrom')||{}).value || '';
+  var to = (document.getElementById('tenkoExpTo')||{}).value || '';
+  if (!from || !to) { alert('出力期間（開始日・終了日）を指定してください'); return; }
+  if (from > to) { alert('開始日が終了日より後になっています'); return; }
+  showToast('点呼記録簿を作成中...');
+  gasCall('exportTenkoSheet', [from, to], function(r) {
+    if (r && r.url) { window.open(r.url, '_blank'); showToast('点呼記録簿を出力しました（' + (r.count||0) + '件）'); }
+    else showToast('点呼記録簿を出力しました');
+  });
+}
+
+
+/* 整備記録: 実施状況(直近・全期間) + 履歴一覧(年フィルタ) */
+function renderMaintenance() {
+  const records = (DATA['整備記録'] || []).slice();
+  const sel = document.getElementById('maintYearSelect');
+  if (records.length === 0) {
+    if (sel) sel.innerHTML = '<option value="all">— データなし —</option>';
+    const tb = document.getElementById('maintTable');
+    const hi = document.getElementById('maintHistory');
+    if (tb) tb.innerHTML = '<div class="empty-state">整備記録がまだありません</div>';
+    if (hi) hi.innerHTML = '';
+    return;
+  }
+  // 年リスト(履歴一覧用)
+  const years = new Set();
+  records.forEach(r => { const d = r['実施年月日']; if (d && /^\d{4}/.test(String(d))) years.add(String(d).slice(0,4)); });
+  const yearList = Array.from(years).sort().reverse();
+  if (sel) {
+    const cur = sel.value || 'recent1y';
+    sel.innerHTML = '<option value="recent1y">直近1年</option><option value="all">すべて</option>' +
+      yearList.map(y => `<option value="${y}">${y}年</option>`).join('');
+    sel.value = cur;
+    if (!sel.value) sel.value = 'recent1y';
+  }
+  const selectedYear = (sel && sel.value) || 'recent1y';
+  const vehicles = (DATA['車両マスタ'] || []).filter(v => !v['減車年月日'] || v['減車年月日'] === '-');
+
+  // ===== 実施状況(全期間の直近) =====
+  const NOW = new Date();
+  const monthsSince = (d) => { const t = new Date(d); return isNaN(t.getTime()) ? 999 : Math.floor((NOW - t) / (86400000 * 30.44)); };
+  const TEIKI = ['3カ月点検', '12カ月点検', '定期点検']; // 定期点検ファミリー
+  // 定期点検(3カ月/12カ月/旧定期点検)の直近n回 [{日付, 種類}]
+  const recentTeiki = (vid, n) => records
+    .filter(r => r['車両ID'] === vid && TEIKI.indexOf(r['種類']) !== -1 && r['実施年月日'])
+    .sort((a, b) => String(b['実施年月日']).localeCompare(String(a['実施年月日'])))
+    .slice(0, n)
+    .map(r => ({ 日付: String(r['実施年月日']), 種類: r['種類'] }));
+  const recentSpot = (vid, n) => records
+    .filter(r => r['車両ID'] === vid && r['種類'] === 'スポット修理' && r['実施年月日'])
+    .map(r => String(r['実施年月日'])).sort().reverse().slice(0, n);
+  // 定期点検セル: 直近1件は時期/超過で色分け(3カ月ごと想定: ≥3か月=黄, ≥4か月=赤)
+  const teikiCell = (items) => {
+    if (!items.length) return '<span class="badge danger">未実施</span>';
+    const lines = items.map((it, i) => {
+      const label = escapeHtml(it.日付) + ' <span style="color:#888">' + escapeHtml(it.種類) + '</span>';
+      if (i === 0) {
+        const m = monthsSince(it.日付);
+        if (m >= 4) return '<span class="badge danger">' + escapeHtml(it.日付) + '</span> <span style="color:#888">' + escapeHtml(it.種類) + '</span>';
+        if (m >= 3) return '<span class="badge warn">' + escapeHtml(it.日付) + '</span> <span style="color:#888">' + escapeHtml(it.種類) + '</span>';
+        return label;
+      }
+      return '<span style="color:#999;font-size:11px">' + label + '</span>';
+    });
+    return lines.join('<br>');
+  };
+  const TH = 'style="padding:8px;text-align:left;border-bottom:1px solid var(--border)"';
+  const TD = 'style="padding:8px;vertical-align:top"';
+  let html = '<div class="card"><div class="card-title">車両別 実施状況（直近）</div>'
+    + '<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr style="background:#F3F4F6">'
+    + '<th ' + TH + '>車両</th><th ' + TH + '>直近の定期点検（直近4回）</th><th ' + TH + '>スポット修理（直近3回）</th>'
+    + '</tr></thead><tbody>';
+  vehicles.forEach(v => {
+    const vid = v['車両ID'];
+    const teiki = recentTeiki(vid, 4);
+    const ds = recentSpot(vid, 3);
+    html += '<tr style="border-bottom:1px solid var(--border-light)">'
+      + '<td ' + TD + '><strong>' + escapeHtml(v['登録番号'] || v['呼称'] || vid || '') + '</strong> <span style="color:var(--text-muted);font-size:11px">' + escapeHtml(vid || '') + '</span></td>'
+      + '<td ' + TD + '>' + teikiCell(teiki) + '</td>'
+      + '<td ' + TD + '>' + (ds.length ? ds.map(escapeHtml).join('<br>') : '—') + '</td></tr>';
+  });
+  html += '</tbody></table></div>'
+    + '<div style="font-size:11px;color:var(--text-muted);margin-top:8px">※定期点検＝3カ月点検・12カ月点検（旧「定期点検」記録も含む）。'
+    + '<span class="badge warn" style="font-size:10px">黄</span>=点検時期 / <span class="badge danger" style="font-size:10px">赤</span>=超過。'
+    + '年フィルタは下の履歴一覧に適用されます。</div></div>';
+  document.getElementById('maintTable').innerHTML = html;
+
+  // ===== 履歴一覧(年フィルタ。既定は直近1年) =====
+  let filtered, labelYear;
+  if (selectedYear === 'recent1y') {
+    const c = new Date(); c.setFullYear(c.getFullYear() - 1);
+    const cutoff = c.getFullYear() + '-' + String(c.getMonth() + 1).padStart(2, '0') + '-' + String(c.getDate()).padStart(2, '0');
+    filtered = records.filter(r => String(r['実施年月日'] || '') >= cutoff);
+    labelYear = '直近1年';
+  } else if (selectedYear === 'all') {
+    filtered = records.slice();
+    labelYear = '全期間';
+  } else {
+    filtered = records.filter(r => String(r['実施年月日'] || '').startsWith(selectedYear));
+    labelYear = selectedYear + '年';
+  }
+  const lbl = document.getElementById('maintHistYearLabel');
+  if (lbl) lbl.textContent = '(' + labelYear + ' ' + filtered.length + '件)';
+  const sorted = filtered.slice().sort((a, b) => String(b['実施年月日'] || '').localeCompare(String(a['実施年月日'] || '')));
+  const kindClass = (k) => ({ '3カ月点検': 'success', '12カ月点検': 'success', '定期点検': '', 'スポット修理': 'warn' }[k] || '');
+  let histHtml;
+  if (sorted.length === 0) {
+    histHtml = '<div class="empty-state">この年に該当する記録はありません</div>';
+  } else {
+    histHtml = '<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr style="background:#F3F4F6">'
+      + '<th ' + TH + '>実施年月日</th><th ' + TH + '>車両</th><th ' + TH + '>種類</th><th ' + TH + '>内容</th><th style="padding:8px;text-align:right;width:120px">操作</th></tr></thead><tbody>';
+    sorted.forEach(r => {
+      const idx = DATA['整備記録'].indexOf(r);
+      histHtml += '<tr style="border-bottom:1px solid var(--border-light)">'
+        + '<td style="padding:8px">' + escapeHtml(r['実施年月日'] || '') + '</td>'
+        + '<td style="padding:8px">' + escapeHtml(r['登録番号'] || r['車両ID'] || '') + '</td>'
+        + '<td style="padding:8px"><span class="badge ' + kindClass(r['種類']) + '">' + escapeHtml(r['種類'] || '') + '</span></td>'
+        + '<td style="padding:8px">' + escapeHtml(r['内容'] || '') + '</td>'
+        + '<td style="padding:8px;text-align:right;white-space:nowrap">'
+        + '<button class="btn-text btn-sm" style="padding:2px 6px" onclick="openMaintEditModal(' + idx + ')">編集</button>'
+        + '<button class="btn-text btn-sm" style="padding:2px 6px;color:var(--danger)" onclick="deleteMaintRecord(' + idx + ')">削除</button>'
+        + '</td></tr>';
+    });
+    histHtml += '</tbody></table></div>';
+  }
+  document.getElementById('maintHistory').innerHTML = histHtml;
+}
+
+</script>
+</body>
+</html>
